@@ -1,0 +1,14 @@
+#receiptScreen input,
+#receiptScreen select,
+#receiptScreen textarea,
+#receiptScreen .receipt-action {
+    box-sizing: border-box;
+}
+
+#receiptScanMode:empty {
+    display: none;
+}
+
+#receiptScanMode {
+    margin-top: 8px;
+}
