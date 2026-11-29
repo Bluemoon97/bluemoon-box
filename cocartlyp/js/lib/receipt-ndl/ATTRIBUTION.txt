@@ -1,0 +1,12 @@
+NDLOCR-Lite, National Diet Library of Japan
+https://github.com/ndl-lab/ndlocr-lite
+Model source: ba8bb854d7b3f8e904bebc47e710a9ce64ade939
+NDLOCR-Lite is provided by the National Diet Library under CC BY 4.0.
+The detector incorporates a backbone distilled from DINOv3. See DINOv3-LICENSE.txt.
+The weights were divided into files for distribution and are reassembled unchanged before inference.
+The browser OCR adapter and receipt-specific preprocessing and postprocessing were added for Cocartly.
+See NDL-LICENCE.txt and NDL-THIRD-PARTY.txt for upstream notices and terms.
+
+ONNX Runtime Web 1.24.3, Copyright Microsoft Corporation, MIT.
+https://github.com/microsoft/onnxruntime
+See ONNX-Runtime-LICENSE.txt and ONNX-Runtime-THIRD-PARTY.txt.
