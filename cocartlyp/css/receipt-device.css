@@ -1,0 +1,96 @@
+#receiptScreen input,
+#receiptScreen select,
+#receiptScreen textarea,
+#receiptScreen .receipt-action {
+    box-sizing: border-box;
+}
+
+#receiptScanMode:empty {
+    display: none;
+}
+
+#receiptScanMode {
+    margin-top: 8px;
+}
+
+#receiptScreen #receiptPhotoTitle {
+    margin: 12px 0 6px;
+    font-weight: 600;
+}
+
+#receiptScreen .receipt-photo-picker {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 46px;
+    padding: 8px 12px;
+    margin: 0 0 6px;
+    border: 1px solid #d8c6e7;
+    border-radius: 12px;
+    background: #f4ecfa;
+    color: #5b3f77;
+    text-align: center;
+    cursor: pointer;
+}
+
+#receiptScreen #receiptImage,
+#receiptScreen .receipt-check input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+#receiptScreen #receiptPhotoFilename {
+    font-size: .875rem;
+    overflow-wrap: anywhere;
+}
+
+#receiptScreen .receipt-check {
+    position: relative;
+    padding: 6px 12px;
+    border: 1px solid #e1d7e9;
+    border-radius: 12px;
+    background: #fbf8fd;
+    color: #49345d;
+    cursor: pointer;
+}
+
+#receiptScreen .receipt-check:has(input:checked) {
+    border-color: #bc9bd7;
+    background: #f3e9fb;
+}
+
+#receiptScreen .receipt-check-mark {
+    display: grid;
+    place-items: center;
+    flex: 0 0 25px;
+    height: 25px;
+    box-sizing: border-box;
+    border: 2px solid #9b7ab7;
+    border-radius: 8px;
+    background: #fff;
+}
+
+#receiptScreen .receipt-check input:checked + .receipt-check-mark {
+    border-color: #76549c;
+    background: #76549c;
+}
+
+#receiptScreen .receipt-check input:checked + .receipt-check-mark::after {
+    content: "";
+    width: 6px;
+    height: 11px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-1px) rotate(45deg);
+}
+
+#receiptScreen .receipt-photo-picker:focus-within,
+#receiptScreen .receipt-check:focus-within {
+    outline: 2px solid #76549c;
+    outline-offset: 2px;
+}
