@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>英語独り言トレーナー</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      color: #362746;
+      background: #faf6fc;
+      --plum: #653d98;
+      --border: #e9dff0;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px max(12px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+      background: linear-gradient(160deg, #f1e5fb, #fff0eb 23rem, #faf6fc 42rem);
+    }
+
+    .responsive { max-width: 620px; margin: 0 auto; }
+
+    .hero {
+      position: relative;
+      padding: 25px 16px 15px;
+      border: 1px solid #fff;
+      border-radius: 26px;
+      background:
+        radial-gradient(ellipse at 15% 0%, #fff9 0 15%, transparent 16%),
+        radial-gradient(ellipse at 95% 10%, #fff6 0 23%, transparent 24%),
+        linear-gradient(115deg, #e3d3fa, #f9dbe6 72%, #ffe4d0);
+      box-shadow: 0 8px 24px #6d42651c;
+      margin-bottom: 23px;
+    }
+
+    h1 {
+      margin: 0 54px 18px 2px;
+      color: #4a2d68;
+      font-size: clamp(2rem, 9vw, 3rem);
+      line-height: 1.18;
+      letter-spacing: .035em;
+    }
+
+    .speed-control {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 48px;
+      padding: 0 13px;
+      border-radius: 15px;
+      color: #523476;
+      background: #fffc;
+    }
+
+    .speed-control label { font-size: .875rem; font-weight: 700; white-space: nowrap; }
+    #rate { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--plum); }
+
+    .category {
+      margin-bottom: 20px;
+      padding: 11px;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      background: #f7f0fb;
+      box-shadow: 0 6px 18px #58406c0c;
+    }
+
+    h2 {
+      margin: 0 0 11px;
+      padding: 9px 12px;
+      border-radius: 13px;
+      background: #eaddf7;
+      color: #523476;
+      font-size: 1.06rem;
+    }
+
+    .phrase {
+      padding: 14px 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #fff;
+    }
+
+    .phrase + .phrase { margin-top: 9px; }
+    .phrase > :first-child { font-weight: 700; line-height: 1.6; overflow-wrap: anywhere; }
+
+    .english {
+      display: none;
+      margin-top: 9px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: #f6effb;
+      color: #503564;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    button {
+      min-height: 44px;
+      padding: 5px 8px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      font: inherit;
+      font-size: .875rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:active { filter: brightness(.95); }
+    :focus-visible { outline: 2px solid var(--plum); outline-offset: 2px; }
+
+    .phrase > button { margin-top: 9px; background: #fff; color: #5c3d85; border-color: #e1d2ef; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 9px;
+    }
+
+    .controls button:nth-child(1) { background: #eee4fb; color: #543481; }
+    .controls button:nth-child(2) { background: #fbe0e9; color: #842f51; }
+    .controls button:nth-child(3) { background: #e6f4ef; color: #275c4d; }
+
+    .controls audio {
+      display: block;
+      grid-column: 1 / -1;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .recording-status { grid-column: 1 / -1; color: #653d68; font-size: .8rem; }
+    .recording-status:empty { display: none; }
+
+    @media (min-width: 480px) {
+      body { padding-top: 32px; }
+      .hero { padding-inline: 23px; }
+      .category { padding: 15px; }
+      .phrase { padding: 16px; }
+    }
+
+  </style>
+</head>
+<body>
+<div class="responsive">
+  <header class="hero">
+    <h1>ひとりごと</h1>
+    <div class="speed-control">
+      <label for="rate">スピード: <span id="rate-value">1</span>x</label>
+      <input type="range" min="0.3" max="1" step="0.1" value="1" id="rate" onchange="updateRate()">
+    </div>
+  </header>
+
+  <div id="app"></div>
+</div>
+
+<script>
+const phrases = {
+  '朝のひとりごと': [
+    { en: "It's 6 o'clock now. It's time to wake up.", ja: "6時だ！起きなきゃ！", audio: "pronunciationlesson001.mp3" },
+    { en: "I can't think about anything. I'm still waking up.", ja: "まだ寝起きで何も考えられない。", audio: "pronunciationlesson002.mp3" },
+    { en: "I was so tired yesterday, and slept through the night.", ja: "昨日本当に疲れていたから昨晩はぐっすり寝れた。", audio: "pronunciationlesson003.mp3" },
+    { en: "Why is it so cold today?", ja: "なんで今日はこんなに寒いのだろう？", audio: "pronunciationlesson004.mp3" },
+    { en: "I wanna stay in my bed.", ja: "ベットの中にずっといたい。", audio: "pronunciationlesson005.mp3" },
+    { en: "I turn on the heater.", ja: "ヒータつけよう。", audio: "pronunciationlesson006.mp3" },
+    { en: "Every morning, I drink some hot water.", ja: "毎朝お湯を飲みます。", audio: "pronunciationlesson007.mp3" },
+    { en: "Let's make some coffee.", ja: "コーヒーを淹れよう", audio: "pronunciationlesson008.mp3" },
+    { en: "I put some milk in my coffee.", ja: "コーヒーにミルクを入れます。", audio: "pronunciationlesson009.mp3" },
+    { en: "I like to drink coffee black.", ja: "コーヒーはブラックで飲みます。", audio: "pronunciationlesson010.mp3" },
+    { en: "What do I want for breakfast?", ja: "朝ご飯は何にしよう？", audio: "pronunciationlesson011.mp3" },
+    { en: "I gotta take shower and get ready for work.", ja: "シャワーを浴びて仕事の準備しなきや。", audio: "pronunciationlesson012.mp3" },
+    { en: "I will bring an umbrella with me today.", ja: "今日は傘を持っていきます。", audio: "pronunciationlesson013.mp3" },
+    { en: "Where is my key? Where did it go?", ja: "鍵がない！！どこいった？", audio: "pronunciationlesson014.mp3" },
+    { en: "I'm running late.", ja: "遅刻しそうだ。", audio: "pronunciationlesson015.mp3" },
+    { en: "Shoot. I forgot to iron my shirt.", ja: "シャツにアイロンかけるの忘れてた！", audio: "pronunciationlesson016.mp3" },
+    { en: "I need to catch the 8 o'clock train.", ja: "8時の電車に乗らなきや。", audio: "pronunciationlesson017.mp3" },
+    { en: "Oops. I totally forgot to shave my beard.", ja: "髭剃るのをすっかりわすれてた。", audio: "pronunciationlesson018.mp3" },
+    { en: "I can't be late for work today.", ja: "今日は絶対に遅れられない。", audio: "pronunciationlesson019.mp3" },
+    { en: "I have to leave now.", ja: "いますぐに家出なくちゃ。", audio: "pronunciationlesson020.mp3" },
+    { en: "I will pick up my kids at 4pm today.", ja: "4時に子供たちを迎えにいく。", audio: "pronunciationlesson021.mp3" },
+    { en: "Today is gonna be a good day.", ja: "今日はいい1日になるぞ！", audio: "pronunciationlesson022.mp3" },
+  ],
+  '昼のひとりごと': [
+    { en: "It's been very busy today.", ja: "今日は忙しい日だ。", audio: "pronunciationlesson101.mp3" },
+    { en: "My presentation in the morning went well. I nailed it!", ja: "今朝のプレゼンすごく上手くいった。やったよ！", audio: "pronunciationlesson102.mp3" },
+    { en: "I'm dehydrated. I need to drink some water.", ja: "喉がカラカラ。水飲まなきゃ。", audio: "pronunciationlesson103.mp3" },
+    { en: "What do I have for this afternoon?", ja: "午後は何があったっけ？", audio: "pronunciationlesson104.mp3" },
+    { en: "I'll take a quick break.", ja: "軽く休憩取ろうっと。", audio: "pronunciationlesson105.mp3" },
+    { en: "What do I feel like to eat?", ja: "何食べようかな。", audio: "pronunciationlesson106.mp3" },
+    { en: "I'm craving for spicy food.", ja: "スパイシーフードが食べたくて仕方ない！", audio: "pronunciationlesson107.mp3" },
+    { en: "I grab some lunch with my coworkers.", ja: "同僚とランチに行く。", audio: "pronunciationlesson108.mp3" },
+    { en: "I talked to my friends about work.", ja: "友達に仕事について話した。", audio: "pronunciationlesson109.mp3" },
+    { en: "I don't know how to use this microwave.", ja: "この電子レンジどうやって使うんだ？", audio: "pronunciationlesson110.mp3" },
+    { en: "I avoid eating too many carbs for lunch.", ja: "お昼はなるべく炭水化物を控える。", audio: "pronunciationlesson111.mp3" },
+    { en: "I gotta make a phone call to my mom.", ja: "お母さんに電話しなきゃ。", audio: "pronunciationlesson112.mp3" },
+    { en: "I'm on my phone while waiting in line.", ja: "列に並びながら携帯を触る。", audio: "pronunciationlesson113.mp3" },
+    { en: "Was there an ATM in this building?", ja: "この建物にATMはあったっけ？", audio: "pronunciationlesson114.mp3" },
+    { en: "During my break, I gotta run to the bank to withdraw some money.", ja: "休憩中に銀行に行ってお金下ろさなきゃ。", audio: "pronunciationlesson115.mp3" },
+    { en: "I want to run some errands during my lunch break.", ja: "休憩中に用事をすませたいな。", audio: "pronunciationlesson116.mp3" },
+    { en: "Let's take the stairs instead of the elevator.", ja: "エレベーターの代わりに階段使おうっと！", audio: "pronunciationlesson117.mp3" },
+    { en: "I will get off my work on time today.", ja: "今日は絶対に定時で上がる。", audio: "pronunciationlesson118.mp3" },
+    { en: "I see a text from my wife.", ja: "奥さんからメッセージだ。", audio: "pronunciationlesson119.mp3" },
+    { en: "Remember to pick up my daughter on my way home.", ja: "娘を帰りに迎えに行くことを忘れない。", audio: "pronunciationlesson120.mp3" },
+  ],
+  '夜のひとりごと': [
+    { en: "Yes! The package is finally here.", ja: "やっと荷物とどいた！", audio: "pronunciationlesson201.mp3" },
+    { en: "It's been a long day. I'm exhausted.", ja: "本当に長い1日だった。もうクタクタ。", audio: "pronunciationlesson202.mp3" },
+    { en: "I wanna lay down for a few.", ja: "少し横になろうっと。", audio: "pronunciationlesson203.mp3" },
+    { en: "Let's take a quick shower first.", ja: "先にシャワー浴びよう。", audio: "pronunciationlesson204.mp3" },
+    { en: "My skin is dry. I need to put on some lotion.", ja: "ローション塗らなきゃ。肌がカサカサだ。", audio: "pronunciationlesson205.mp3" },
+    { en: "I stay away from my work stuff at home.", ja: "お家では仕事のこと考えないようにする。", audio: "pronunciationlesson206.mp3" },
+    { en: "What day is it today?", ja: "今日何曜日だっけ？", audio: "pronunciationlesson207.mp3" },
+    { en: "I'm starving. What should I make for dinner?", ja: "もう腹ペコ。今夜は何作ろうかな。", audio: "pronunciationlesson208.mp3" },
+    { en: "Wow. This chicken came out so good.", ja: "このチキンすごく上手にできた！", audio: "pronunciationlesson209.mp3" },
+    { en: "Phew. I'm stuffed. I'll save the food for later.", ja: "あーお腹いっぱい。残りは後にとっておこう。", audio: "pronunciationlesson210.mp3" },
+    { en: "I'm so lazy to wash the dishes.", ja: "皿洗い面倒臭い。", audio: "pronunciationlesson211.mp3" },
+    { en: "I feel like watching a movie tonight.", ja: "今日は映画が見たい気分。", audio: "pronunciationlesson212.mp3" },
+    { en: "Let's see what's on Netflix.", ja: "ネットフリックスに何かあるか見てみよう。", audio: "pronunciationlesson213.mp3" },
+    { en: "What's going on with my wifi today? The network is super slow.", ja: "今日なんだかWiFiがおかしいな。ネットがすごく遅い。", audio: "pronunciationlesson214.mp3" },
+    { en: "I gotta charge my phone. It's dying.", ja: "携帯充電しないと。", audio: "pronunciationlesson215.mp3" },
+    { en: "Where did I put my phone charger?", ja: "あれ？充電器どこに置いたっけ？", audio: "pronunciationlesson216.mp3" },
+    { en: "It's almost my bedtime. Let's get ready for bed.", ja: "もうそろそろ寝る準備しよう。", audio: "pronunciationlesson217.mp3" },
+    { en: "What time should I wake up tomorrow?", ja: "明日何時に起きようかな。", audio: "pronunciationlesson218.mp3" },
+    { en: "I have two more days to go until my next day off. I got this.", ja: "あと2日で休みだ。頑張ろう。", audio: "pronunciationlesson219.mp3" },
+    { en: "Wait. Did I set my alarm?", ja: "アラームかけたっけ？", audio: "pronunciationlesson220.mp3" },
+    { en: "Did I lock my door? Well, let's go check.", ja: "ドアの鍵閉めたっけ？確認しに行こう。", audio: "pronunciationlesson221.mp3" },
+  ],
+};
+
+let currentRate = 1;
+let mediaRecorder;
+let recordingDatabase;
+let microphoneRequest = null;
+const recordingSessions = new WeakMap();
+let preferredVoice = null;
+
+function updateRate() {
+  const rateSlider = document.getElementById('rate');
+  currentRate = parseFloat(rateSlider.value);
+  document.getElementById('rate-value').textContent = currentRate;
+}
+
+function playAudio(file) {
+  const audio = new Audio(file);
+  audio.play();
+}
+
+function speak(text, rate = currentRate) {
+  speechSynthesis.cancel();
+  function play() {
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-US';
+    utterance.rate = rate;
+    utterance.pitch = 1.0;
+    utterance.voice = preferredVoice || speechSynthesis.getVoices().find(v => v.lang === 'en-US' && /Google US English/i.test(v.name));
+    speechSynthesis.speak(utterance);
+  }
+  if (speechSynthesis.getVoices().length === 0) {
+    speechSynthesis.onvoiceschanged = play;
+  } else {
+    play();
+  }
+}
+
+function toggleTranslation(button) {
+  const p = button.parentElement.querySelector('.english');
+  p.style.display = p.style.display === 'block' ? 'none' : 'block';
+}
+
+function openRecordingDatabase() {
+  if (!recordingDatabase) {
+    recordingDatabase = new Promise((resolve, reject) => {
+      const request = indexedDB.open('2word-training-recordings', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('recordings');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    }).catch(error => {
+      recordingDatabase = null;
+      throw error;
+    });
+  }
+  return recordingDatabase;
+}
+
+async function saveRecording(key, blob) {
+  const database = await openRecordingDatabase();
+  await new Promise((resolve, reject) => {
+    const transaction = database.transaction('recordings', 'readwrite');
+    transaction.objectStore('recordings').put(blob, key);
+    transaction.oncomplete = resolve;
+    transaction.onabort = () => reject(transaction.error);
+  });
+}
+
+function setRecordingSource(playback, blob) {
+  const previousUrl = playback.getAttribute('src');
+  const url = URL.createObjectURL(blob);
+  playback.src = url;
+  if (previousUrl) URL.revokeObjectURL(previousUrl);
+}
+
+async function restoreRecordings() {
+  try {
+    const database = await openRecordingDatabase();
+    const request = database.transaction('recordings').objectStore('recordings').openCursor();
+    request.onsuccess = () => {
+      const cursor = request.result;
+      if (!cursor) return;
+      const playback = document.getElementById('playback-' + cursor.key);
+      if (playback && !playback.hasAttribute('src')) {
+        setRecordingSource(playback, cursor.value);
+        if (!recordingSessions.has(playback)) {
+          document.getElementById('recording-status-' + cursor.key).textContent = '録音を保存済み';
+        }
+      }
+      cursor.continue();
+    };
+    request.onerror = () => console.warn('保存済みの録音を読み込めませんでした。', request.error);
+  } catch (error) {
+    console.warn('保存済みの録音を読み込めませんでした。', error);
+  }
+}
+
+async function startRecording(key) {
+  if (microphoneRequest) return;
+  stopRecording();
+  const request = {};
+  microphoneRequest = request;
+
+  const playback = document.getElementById('playback-' + key);
+  const status = document.getElementById('recording-status-' + key);
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (microphoneRequest !== request) {
+      stream.getTracks().forEach(track => track.stop());
+      return;
+    }
+
+    // Chromium と Safari で、そのブラウザが使える録音形式を選ぶ。
+    const mimeType = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm']
+      .find(type => MediaRecorder.isTypeSupported(type));
+    const options = { audioBitsPerSecond: 128000 };
+    if (mimeType) options.mimeType = mimeType;
+    const recorder = new MediaRecorder(stream, options);
+    const chunks = [];
+    let recordingError = false;
+
+    recorder.ondataavailable = event => {
+      if (event.data.size > 0) chunks.push(event.data);
+    };
+
+    recorder.onerror = () => { recordingError = true; };
+
+    recorder.onstop = async () => {
+      stream.getTracks().forEach(track => track.stop());
+      if (mediaRecorder === recorder) {
+        mediaRecorder = null;
+      }
+
+      const blob = new Blob(chunks, { type: chunks[0]?.type || recorder.mimeType });
+      if (recordingError || !blob.size) {
+        if (recordingSessions.get(playback) === recorder) {
+          status.textContent = '録音できませんでした。もう一度お試しください。';
+        }
+        return;
+      }
+
+      setRecordingSource(playback, blob);
+      if (recordingSessions.get(playback) === recorder) {
+        status.textContent = '録音を保存中…';
+      }
+      try {
+        await saveRecording(key, blob);
+        if (recordingSessions.get(playback) === recorder) {
+          status.textContent = '録音を保存済み';
+        }
+      } catch (error) {
+        if (recordingSessions.get(playback) === recorder) {
+          status.textContent = '録音を保存できませんでした。このページを開いている間は再生できます。';
+        }
+        console.warn('録音を保存できませんでした。', error);
+      }
+    };
+
+    recorder.start();
+    mediaRecorder = recorder;
+    recordingSessions.set(playback, recorder);
+    status.textContent = '録音中…';
+  } catch (err) {
+    if (stream) stream.getTracks().forEach(track => track.stop());
+    if (microphoneRequest === request) alert("録音に失敗しました: " + err.message);
+  } finally {
+    if (microphoneRequest === request) microphoneRequest = null;
+  }
+}
+
+function stopRecording() {
+  microphoneRequest = null;
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    mediaRecorder.stop();
+    mediaRecorder.stream.getTracks().forEach(track => track.stop());
+  }
+}
+
+function render() {
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+
+  Object.entries(phrases).forEach(([category, items]) => {
+    const div = document.createElement('div');
+    div.className = 'category';
+    const h2 = document.createElement('h2');
+    h2.textContent = category;
+    div.appendChild(h2);
+
+    items.forEach((item) => {
+      const key = item.audio || JSON.stringify([category, item.en, item.ja]);
+      const p = document.createElement('div');
+      p.className = 'phrase';
+
+      const ja = document.createElement('div');
+      ja.textContent = item.ja;
+      p.appendChild(ja);
+
+      const toggleBtn = document.createElement('button');
+      toggleBtn.textContent = '英文表示/非表示';
+      toggleBtn.onclick = function () {
+        toggleTranslation(this);
+      };
+      p.appendChild(toggleBtn);
+
+      const en = document.createElement('div');
+      en.className = 'english';
+      en.textContent = item.en;
+      p.appendChild(en);
+
+      const controls = document.createElement('div');
+      controls.className = 'controls';
+
+      const speakBtn = document.createElement('button');
+      speakBtn.textContent = '発音';
+      speakBtn.onclick = () => {
+        if (item.audio) {
+          playAudio(item.audio);
+        } else {
+          speak(item.en);
+        }
+      };
+      controls.appendChild(speakBtn);
+
+      const recordBtn = document.createElement('button');
+      recordBtn.textContent = '録音';
+      recordBtn.onclick = () => startRecording(key);
+      controls.appendChild(recordBtn);
+
+      const stopBtn = document.createElement('button');
+      stopBtn.textContent = '停止';
+      stopBtn.onclick = () => stopRecording();
+      controls.appendChild(stopBtn);
+
+      const playback = document.createElement('audio');
+      playback.controls = true;
+      playback.id = 'playback-' + key;
+      controls.appendChild(playback);
+
+      const status = document.createElement('div');
+      status.id = 'recording-status-' + key;
+      status.className = 'recording-status';
+      status.setAttribute('role', 'status');
+      controls.appendChild(status);
+
+      p.appendChild(controls);
+      div.appendChild(p);
+    });
+
+    app.appendChild(div);
+  });
+}
+
+render();
+restoreRecordings();
+</script>
+</body>
+</html>
