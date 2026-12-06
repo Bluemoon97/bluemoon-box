@@ -1,0 +1,1098 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2e9fa">
+<title>一日予定表</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #28213e;
+  --muted: #605970;
+  --accent: #6040ab;
+  --accent-dark: #4c2e91;
+  --lavender: #eee7fa;
+  --edge: #e5daef;
+  --card: #fffdfa;
+  --danger: #a33c52;
+  --ok: #29614c;
+  font-family: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  min-width: 0;
+  background: radial-gradient(ellipse at 12% 0%, #eee5fa, transparent 460px), #f9f5fa;
+  color: var(--ink);
+  line-height: 1.55;
+}
+button, input, select, textarea { font: inherit; }
+button, input, select, textarea { min-width: 0; }
+button, input:not([type=checkbox]), select, textarea { min-height: 44px; border-radius: 12px; }
+button {
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: #fff;
+  font-size: .92rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+button:hover { background: var(--accent-dark); }
+button.ghost, button.chip { background: #fff; border-color: var(--edge); color: var(--accent-dark); }
+button.ghost:hover, button.chip:hover, button.chip[aria-pressed=true] { background: var(--lavender); }
+button.danger { color: var(--danger); }
+input:not([type=checkbox]), select, textarea {
+  border: 1px solid #d9cee3;
+  background: #fff;
+  color: var(--ink);
+  padding: 8px 10px;
+  font-size: 16px;
+  max-width: 100%;
+}
+input[type=date], input[type=time] { display: block; width: 100%; }
+input[type=color] { width: 44px; padding: 5px; }
+textarea { width: 100%; resize: vertical; display: block; }
+:focus-visible { outline: 3px solid #8264cd; outline-offset: 2px; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(1.55rem, 4vw, 2rem); line-height: 1.2; letter-spacing: .02em; }
+h2, .section-title { font-size: 1.04rem; font-weight: 750; }
+label { display: block; font-size: .86rem; font-weight: 650; }
+label + input { margin-top: 5px; }
+header {
+  max-width: 1080px;
+  margin: auto;
+  padding: calc(24px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 16px max(16px, env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 1.35rem;
+  flex: none;
+}
+header p { font-size: .8rem; color: var(--muted); margin-top: 3px; }
+.wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+  max-width: 1080px;
+  margin: auto;
+  padding: 0 max(14px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+}
+.main-column, .side-column { display: grid; min-width: 0; gap: 14px; }
+.card {
+  min-width: 0;
+  padding: clamp(13px, 3vw, 22px);
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: 22px;
+  box-shadow: 0 3px 12px #3d215709;
+}
+.row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.heading h2 { font-size: 1.16rem; }
+.small { font-size: .82rem; color: var(--muted); }
+.date-nav { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px auto; gap: 6px; margin: 10px 0 12px; align-items: center; }
+.date-nav button { padding-inline: 6px; }
+.daily-counts, #weekdayCaps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.daily-counts div { background: #f4eef9; padding: 8px 5px; border-radius: 11px; text-align: center; }
+.daily-counts span { display: block; color: var(--muted); font-size: .75rem; }
+.daily-counts strong { display: block; font-size: .87rem; overflow-wrap: anywhere; }
+.start-card { background: #f3ebfc; border-color: #e2d3f5; }
+.start-card.is-due { background: #fff0e7; border-color: #f3c5ac; }
+.start-card.is-active { background: #e9f6ee; border-color: #c7e6d3; }
+.start-card .heading { margin-bottom: 5px; }
+#startTask { font-size: 1.15rem; font-weight: 750; overflow-wrap: anywhere; }
+#startDetail { margin-top: 3px; }
+#startActions, .form-hint, #soundStatus { margin-top: 8px; }
+.start-settings { margin-top: 10px; }
+.start-settings summary { font-size: .82rem; color: var(--accent-dark); }
+.form-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 5px; }
+.form-row input { width: 100%; }
+.quick-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.quick-row .small { flex: 0 0 100%; }
+button.chip { border-radius: 999px; padding: 6px 11px; max-width: 100%; overflow-wrap: anywhere; }
+.options { margin-top: 8px; }
+summary {
+  min-height: 44px;
+  padding-block: 9px;
+  color: var(--accent-dark);
+  font-weight: 700;
+  cursor: pointer;
+}
+.card > summary { padding-block: 7px; }
+.form-options { display: grid; gap: 12px; padding: 4px 0 10px; }
+.todo-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.todo-fields input { width: 100%; }
+#todoList { display: grid; gap: 8px; margin-top: 12px; }
+.todo-item {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 0 5px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid var(--edge);
+  border-radius: 15px;
+}
+.todo-item.is-due { border-color: #e6a785; }
+.todo-item.done { background: #f8f6fa; }
+.todo-item.done .task-name { text-decoration: line-through; color: var(--muted); }
+.check-target { display: grid; place-items: center; width: 44px; min-height: 44px; cursor: pointer; }
+.check-target input { width: 21px; height: 21px; margin: 0; accent-color: var(--accent); }
+.task-name { font-size: 1rem; font-weight: 700; white-space: pre-wrap; overflow-wrap: anywhere; }
+.todo-meta { margin-top: 3px; overflow-wrap: anywhere; }
+.todo-buttons { margin-top: 6px; }
+.todo-buttons button { padding-inline: 10px; }
+.todo-edit { margin-top: 8px; }
+.todo-edit > input { width: 100%; }
+.todo-edit .todo-fields, .todo-edit .row { margin-top: 8px; }
+.pill, .badge { display: inline-block; padding: 3px 8px; background: var(--lavender); color: var(--accent-dark); border-radius: 999px; font-size: .78rem; }
+.hint { background: #f3edf9; padding: 10px; border-radius: 12px; overflow-wrap: anywhere; }
+.ok { color: var(--ok); }
+.warn { color: var(--danger); }
+.cat-color { width: 11px; height: 11px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th, td { text-align: left; border-bottom: 1px solid var(--edge); padding: 7px 5px; font-size: .88rem; overflow-wrap: anywhere; }
+th { color: var(--muted); }
+#categoryTable th:first-child { width: 53px; }
+#categoryTable th:last-child { width: 76px; }
+#dayDetail th:nth-child(2) { width: 52px; }
+#dayDetail td:last-child { white-space: pre-wrap; }
+#dayInputsTable th:first-child { width: 26%; }
+#dayInputsTable th:nth-child(2) { width: 24%; }
+#dayInputsTable input { width: 100%; }
+#weekdayCaps input { width: 100%; }
+.section-block { margin-top: 18px; }
+.section-block > h2 { margin-bottom: 8px; }
+.tools-row { margin-block: 10px 0; }
+#newCategory { width: min(100%, 260px); flex: 1 0 135px; }
+.chart-frame { position: relative; height: 236px; margin-top: 10px; }
+@media (min-width: 880px) {
+  .wrap { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; }
+}
+@media (max-width: 540px) {
+  #dayInputsTable, #dayInputsTable tbody { display: block; }
+  #dayInputsTable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #dayInputsTable tr { display: grid; grid-template-columns: minmax(0, 1fr) 83px; align-items: center; border-bottom: 1px solid var(--edge); padding: 6px 0; }
+  #dayInputsTable td { border: 0; }
+  #dayInputsTable td:last-child { grid-column: 1 / -1; }
+}
+
+.chart-frame canvas { display: block; width: 100%; height: 100%; }
+.chart-legend { list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.chart-legend li { overflow-wrap: anywhere; min-width: 0; }
+</style>
+</head>
+<body>
+<header>
+  <span class="brand-mark" aria-hidden="true">✓</span>
+  <div><h1>一日予定表</h1><p>予定・To-do・学習記録</p></div>
+</header>
+
+<main class="wrap">
+  <div class="main-column">
+    <section class="card start-card" id="startCard" aria-labelledby="startHeading">
+      <div class="heading"><h2 id="startHeading">今日のリマインダー</h2></div>
+      <div aria-live="polite" aria-atomic="true"><p id="startTask"></p><p id="startDetail" class="small"></p></div>
+      <div class="row" id="startActions" hidden>
+        <button type="button" id="startNow">今すぐ始める</button>
+        <button type="button" id="snooze" class="ghost">10分あと</button>
+        <button type="button" id="goToTask" class="ghost">今日のTo-doへ</button>
+      </div>
+      <details class="start-settings">
+        <summary>お知らせの設定</summary>
+        <button type="button" class="ghost" id="enableSound" aria-pressed="false">お知らせ音をオン</button>
+        <p id="soundStatus" class="small" role="status"></p>
+        <p class="small form-hint">ページを表示中にお知らせします。画面ロック中やページを閉じている間のお知らせには対応していません。</p>
+      </details>
+    </section>
+
+    <section class="card" id="todoSection" aria-labelledby="todoHeading">
+      <div class="heading"><h2 id="todoHeading">To-do</h2><span id="todoCount" class="pill"></span></div>
+      <label for="dateInput">表示する日</label>
+      <div class="date-nav">
+        <button type="button" id="prevDay" class="ghost" aria-label="前の日">〈</button>
+        <input type="date" id="dateInput" required>
+        <button type="button" id="nextDay" class="ghost" aria-label="次の日">〉</button>
+        <button type="button" id="jumpToday" class="ghost">今日</button>
+      </div>
+      <form id="todoForm">
+        <label for="todoText">やること</label>
+        <div class="form-row">
+          <input type="text" id="todoText" placeholder="例：ラジオ英会話" required>
+          <button type="submit" id="addTodo">追加</button>
+        </div>
+        <div class="quick-row" id="suggestions" aria-label="入力候補"></div>
+        <details class="options" id="todoOptions">
+          <summary id="todoOptionsLabel">開始時刻・予定分を設定</summary>
+          <div class="form-options">
+            <div class="todo-fields">
+              <div><label for="todoStart">開始時刻</label><input type="time" id="todoStart"></div>
+              <div><label for="todoEst">予定分</label><input type="number" id="todoEst" min="0" inputmode="numeric" placeholder="例：15"></div>
+            </div>
+            <div class="quick-row" id="quickTimes">
+              <span class="small">今日の開始時刻</span>
+              <button type="button" class="chip" data-offset="0">今</button>
+              <button type="button" class="chip" data-offset="15">15分後</button>
+              <button type="button" class="chip" data-offset="30">30分後</button>
+            </div>
+            <div class="quick-row" id="quickMinutes">
+              <span class="small">予定分</span>
+              <button type="button" class="chip" data-duration="5" aria-pressed="false">5分</button>
+              <button type="button" class="chip" data-duration="15" aria-pressed="false">15分</button>
+              <button type="button" class="chip" data-duration="30" aria-pressed="false">30分</button>
+              <button type="button" class="chip" data-duration="60" aria-pressed="false">60分</button>
+            </div>
+          </div>
+        </details>
+        <p class="small" id="todoFeedback" role="status"></p>
+      </form>
+      <div id="todoList"></div>
+    </section>
+
+    <details class="card">
+      <summary>学習・作業の記録</summary>
+      <div class="daily-counts">
+        <div><span>合計</span><strong id="todayTotal">0分</strong></div>
+        <div><span>上限</span><strong id="todayCap">未設定</strong></div>
+        <div><span>残り</span><strong id="todayRemain">-</strong></div>
+      </div>
+      <table id="dayInputsTable">
+        <thead><tr><th>カテゴリ</th><th>時間（分）</th><th>メモ</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="row tools-row">
+        <button id="saveDay">記録を保存</button>
+        <button id="clearDay" class="ghost danger">この日のデータを削除</button>
+        <span class="small" id="saveStatus" role="status"></span>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary>カテゴリ・曜日ごとの上限</summary>
+      <section class="section-block">
+        <h2>カテゴリ</h2>
+        <div class="row">
+          <input type="text" id="newCategory" aria-label="新しいカテゴリ名" placeholder="カテゴリ名">
+          <input type="color" id="newCategoryColor" aria-label="新しいカテゴリの色" value="#8d69c5">
+          <button id="addCategory">追加</button>
+        </div>
+        <table id="categoryTable">
+          <thead><tr><th>色</th><th>カテゴリ名</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+      <section class="section-block">
+        <h2>曜日ごとの上限（分）</h2>
+        <div id="weekdayCaps"></div>
+        <div class="row tools-row"><button id="saveCaps" class="ghost">上限を保存</button><span id="capsStatus" class="small" role="status"></span></div>
+      </section>
+    </details>
+  </div>
+
+  <div class="side-column">
+    <section class="card">
+      <div class="heading"><h2>週の達成状況</h2></div>
+      <div id="weekStatus" class="hint small"></div>
+    </section>
+    <details class="card" id="chartSection">
+      <summary>グラフ</summary>
+      <div class="row">
+        <select id="periodSelect" aria-label="グラフの期間">
+          <option value="day">1日（円グラフ）</option>
+          <option value="week">1週間（積み上げ棒）</option>
+          <option value="month">1ヶ月（積み上げ棒）</option>
+        </select>
+        <button id="showChart">表示</button>
+      </div>
+      <div class="chart-frame"><canvas id="chartCanvas" role="img" aria-label="カテゴリ別の時間グラフ"></canvas></div>
+      <ul id="chartLegend" class="chart-legend small" aria-label="カテゴリ別合計"></ul>
+      <p id="chartStatus" class="small" role="status"></p>
+    </details>
+    <details class="card">
+      <summary>選択日の詳細</summary>
+      <table id="dayDetail">
+        <thead><tr><th>カテゴリ</th><th>分</th><th>メモ</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </details>
+    <details class="card">
+      <summary>未完了To-doを補える日</summary>
+      <div id="catchUp"></div>
+    </details>
+    <p class="small">データはこのブラウザに保存されます。</p>
+  </div>
+</main>
+
+<script>
+/* ====== データと定数 ====== */
+const LS_DATA = 'planner_data_v2';
+const LS_CATS = 'planner_categories_v2';
+const LS_COLS = 'planner_colors_v2';
+const LS_CAPS = 'planner_weekday_caps_v2';
+const DEFAULT_CATS = ['Evergreen','Shadow Me','2語トレ','DUO3.0'];
+
+let data = JSON.parse(localStorage.getItem(LS_DATA) || '{}'); // { 'YYYY-MM-DD': { categories:{name:{minutes,memo}}, todos:[{task,est,done}] } }
+let categories = JSON.parse(localStorage.getItem(LS_CATS) || JSON.stringify(DEFAULT_CATS));
+let colors = Object.assign(Object.create(null), JSON.parse(localStorage.getItem(LS_COLS) || '{}'));
+let weekdayCaps = JSON.parse(localStorage.getItem(LS_CAPS) || JSON.stringify({0:0,1:240,2:240,3:240,4:240,5:120,6:360}));
+
+/* ====== ユーティリティ ====== */
+const $ = (s)=>document.querySelector(s);
+const $$ = (s)=>Array.from(document.querySelectorAll(s));
+const iso = (d)=>[
+ d.getFullYear(),
+ String(d.getMonth() + 1).padStart(2, '0'),
+ String(d.getDate()).padStart(2, '0'),
+].join('-');
+const escapeHTML = (value)=>String(value).replace(/[&<>"']/g, character=>({
+ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;',
+})[character]);
+function validColor(value){
+ return CSS.supports('color', String(value)) ? String(value) : '#8d69c5';
+}
+const todayISO = ()=> iso(new Date());
+function randColor(){
+ return '#' + Math.floor(Math.random() * 0x7f7f7f + 0x606060).toString(16).padStart(6, '0');
+}
+function ensureColor(cat){
+ if(!colors[cat]) colors[cat] = randColor();
+}
+function saveAll(){ localStorage.setItem(LS_DATA, JSON.stringify(data)); localStorage.setItem(LS_CATS, JSON.stringify(categories)); localStorage.setItem(LS_COLS, JSON.stringify(colors)); localStorage.setItem(LS_CAPS, JSON.stringify(weekdayCaps)); }
+function minutesSum(obj){ return Object.values(obj||{}).reduce((s,v)=> s + (v?.minutes||0), 0); }
+function getWeekRange(dateStr){ const d=new Date(dateStr+'T00:00:00'); const day=(d.getDay()+6)%7; const mon=new Date(d); mon.setDate(d.getDate()-day); const sun=new Date(mon); sun.setDate(mon.getDate()+6); return {mon:iso(mon), sun:iso(sun)}; }
+function listDays(fromISO, n){ const out=[]; const d=new Date(fromISO+'T00:00:00'); for(let i=0;i<n;i++){ if(i>0) d.setDate(d.getDate()+1); out.push(iso(d)); } return out; }
+function formatMinutes(m){ const h=Math.floor(m/60), mm=m%60; return `${h}時間${String(mm).padStart(2,'0')}分`; }
+
+/* ====== 初期UI要素 ====== */
+const dateInput = $('#dateInput');
+const prevDay = $('#prevDay'), nextDay = $('#nextDay');
+const categoryTableBody = $('#categoryTable tbody');
+const weekdayCapsBox = $('#weekdayCaps');
+const dayInputsBody = $('#dayInputsTable tbody');
+const todayTotalEl = $('#todayTotal'), todayCapEl = $('#todayCap'), todayRemainEl = $('#todayRemain');
+const saveBtn = $('#saveDay'), clearBtn = $('#clearDay'), saveStatusEl = $('#saveStatus');
+const todoList = $('#todoList');
+const dayDetailBody = $('#dayDetail tbody');
+const catchUpBox = $('#catchUp');
+const weekStatusBox = $('#weekStatus');
+const periodSelect = $('#periodSelect'), showChartBtn = $('#showChart');
+
+
+/* ====== UIレンダリング ====== */
+function renderCategories(){
+ categoryTableBody.innerHTML = '';
+ categories.forEach(cat=>{
+   ensureColor(cat);
+   const tr = document.createElement('tr');
+   tr.innerHTML = `
+     <td><input type="color" value="${/^#[0-9a-f]{6}$/i.test(colors[cat]) ? colors[cat] : '#8d69c5'}" data-col="${escapeHTML(cat)}" aria-label="${escapeHTML(cat)}の色"${/^#[0-9a-f]{6}$/i.test(colors[cat]) ? '' : ` style="background:${escapeHTML(validColor(colors[cat]))}"`}></td>
+     <td>${escapeHTML(cat)}</td>
+     <td style="text-align:right">
+       <button class="ghost" data-del="${escapeHTML(cat)}">削除</button>
+     </td>`;
+   categoryTableBody.appendChild(tr);
+ });
+ // 色変更
+ $$('input[type="color"][data-col]').forEach(inp=>{
+   inp.oninput = ()=>{ colors[inp.dataset.col]=inp.value; inp.style.background = ""; saveAll(); $$("[data-cat-swatch]").filter(swatch=>swatch.dataset.catSwatch === inp.dataset.col).forEach(swatch=>swatch.style.backgroundColor = inp.value); drawChartsIfWanted(); };
+ });
+ // 削除
+ $$('button[data-del]').forEach(btn=>{
+   btn.onclick = ()=>{
+     const cat = btn.dataset.del;
+     if(!confirm(`カテゴリ「${cat}」を削除しますか？\n※ 既存データは残りますが、新規入力欄からは消えます。`)) return;
+     categories = categories.filter(c=>c!==cat);
+     saveAll();
+     renderCategories(); drawCurrentDayRows(true); drawChartsIfWanted(); renderDayDetail(); updateTodayNumbers(); renderSuggestions();
+   };
+ });
+}
+
+function renderWeekdayCaps(){
+ const names = ['日','月','火','水','木','金','土'];
+ weekdayCapsBox.innerHTML = '';
+ for(let i=0;i<7;i++){
+   const d = document.createElement('div');
+   d.innerHTML = `
+     <label for="cap-${i}">${names[i]}曜</label>
+     <input id="cap-${i}" type="number" inputmode="numeric" min="0" value="${weekdayCaps[i]||0}" data-cap="${i}">
+   `;
+   weekdayCapsBox.appendChild(d);
+ }
+}
+
+function drawCurrentDayRows(keepDraft = false){
+ const drafts = new Map(keepDraft ? $$('#dayInputsTable [data-min]').map(input=>{
+   const memo = input.closest('tr').querySelector('textarea').value;
+   return [input.dataset.min, {minutes:input.value, memo}];
+ }) : []);
+ // 当日レコード
+ const date = dateInput.value;
+ const rec = data[date] || { categories:{}, todos:[] };
+ dayInputsBody.innerHTML = '';
+ categories.forEach(cat=>{
+   ensureColor(cat);
+   const record = drafts.get(cat) || rec.categories?.[cat];
+   const minutes = record?.minutes ?? 0;
+   const memo = record?.memo ?? '';
+   const tr = document.createElement('tr');
+   tr.innerHTML = `
+     <td><span class="cat-color" data-cat-swatch="${escapeHTML(cat)}" style="background:${escapeHTML(validColor(colors[cat]))}"></span>${escapeHTML(cat)}</td>
+     <td><input type="number" min="0" inputmode="numeric" value="${escapeHTML(minutes)}" data-min="${escapeHTML(cat)}" aria-label="${escapeHTML(cat)}の時間（分）"></td>
+     <td><textarea data-memo="${escapeHTML(cat)}" aria-label="${escapeHTML(cat)}のメモ" placeholder="メモ（任意）"></textarea></td>
+   `;
+   tr.querySelector("textarea").value = memo;
+   dayInputsBody.appendChild(tr);
+ });
+}
+
+function scheduledAt(date, task){
+ if(Number.isFinite(task.snoozeUntil)) return task.snoozeUntil;
+ return task.startTime ? new Date(date + 'T' + task.startTime).getTime() : Infinity;
+}
+
+function displayTime(timestamp){
+ return new Intl.DateTimeFormat('ja-JP', {hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).format(timestamp);
+}
+
+function updateTodos(){
+ saveAll();
+ renderTodos();
+ renderCatchup();
+ renderWeekStatus();
+ refreshReminder();
+}
+
+function renderTodos(){
+ const date = dateInput.value;
+ const todos = data[date]?.todos || [];
+ $('#todoCount').textContent = `完了 ${todos.filter(task=>task.done).length} / ${todos.length}`;
+ todoList.replaceChildren();
+ if(!todos.length){
+   todoList.innerHTML = '<p class="small">この日のTo-doはまだありません。</p>';
+   return;
+ }
+
+ todos.forEach((task, index)=>{
+   const item = document.createElement('article');
+   item.className = 'todo-item' + (task.done ? ' done' : '');
+   const meta = [];
+   if(task.startTime) meta.push(task.startTime + ' 開始予定');
+   if(task.snoozeUntil && !task.done) meta.push(displayTime(task.snoozeUntil) + ' に再通知');
+   if(task.est) meta.push(task.est + '分');
+   if(task.startedAt && !task.done) meta.push(displayTime(task.startedAt) + ' に開始');
+   item.innerHTML = `
+     <label class="check-target" title="完了">
+       <input type="checkbox" ${task.done?'checked':''} aria-label="${escapeHTML(task.task)}を完了">
+     </label>
+     <div>
+       <p class="task-name">${escapeHTML(task.task)}</p>
+       <p class="small todo-meta"${meta.length ? '' : ' hidden'}>${meta.join(' ・ ')}</p>
+       <p class="small warn" data-due hidden>開始時刻を過ぎました</p>
+       <div class="row todo-buttons">
+         ${!task.done && !task.startedAt ? '<button type="button" class="ghost" data-start>始める</button>' : ''}
+         <button type="button" class="ghost" data-edit aria-expanded="false">編集</button>
+       </div>
+       <form class="todo-edit" hidden>
+         <label for="task-name-${index}">やること</label>
+         <input type="text" id="task-name-${index}" name="task" value="${escapeHTML(task.task)}" required>
+         <div class="todo-fields">
+           <div><label for="task-time-${index}">開始時刻</label><input type="time" id="task-time-${index}" name="startTime" value="${escapeHTML(task.startTime || '')}"></div>
+           <div><label for="task-est-${index}">予定分</label><input type="number" id="task-est-${index}" name="est" min="0" inputmode="numeric" value="${task.est || ''}"></div>
+         </div>
+         <div class="row">
+           <button type="submit">保存</button>
+           <button type="button" class="ghost" data-cancel>閉じる</button>
+           <button type="button" class="ghost danger" data-delete>削除</button>
+         </div>
+       </form>
+     </div>`;
+   const check = item.querySelector('input[type=checkbox]');
+   check.addEventListener('change', ()=>{
+     setComplete(task, check.checked);
+     todoList.children[index]?.querySelector('input[type=checkbox]')?.focus();
+   });
+   item.querySelector('[data-start]')?.addEventListener('click', ()=>startTask(task));
+   const edit = item.querySelector('form');
+   const editButton = item.querySelector('[data-edit]');
+   const fields = edit.elements;
+   editButton.addEventListener('click', ()=>{
+     edit.hidden = !edit.hidden;
+     editButton.setAttribute('aria-expanded', String(!edit.hidden));
+     if(!edit.hidden) fields.task.focus();
+   });
+   edit.querySelector('[data-cancel]').addEventListener('click', ()=>{
+     edit.reset();
+     edit.hidden = true;
+     editButton.setAttribute('aria-expanded', 'false');
+     editButton.focus();
+   });
+   edit.addEventListener('submit', event=>{
+     event.preventDefault();
+     const title = fields.task.value.trim();
+     if(!title){
+       fields.task.value = '';
+       fields.task.reportValidity();
+       return;
+     }
+     task.task = title;
+     task.est = Math.max(0, parseInt(fields.est.value, 10) || 0);
+     const startTime = fields.startTime.value;
+     if(startTime !== (task.startTime || '')) delete task.snoozeUntil;
+     task.startTime = startTime;
+     updateTodos();
+     renderSuggestions();
+     todoList.children[index]?.querySelector('[data-edit]')?.focus();
+   });
+   edit.querySelector('[data-delete]').addEventListener('click', ()=>{
+     if(!confirm(`「${task.task}」を削除しますか？`)) return;
+     todos.splice(index, 1);
+     updateTodos();
+     renderSuggestions();
+     $('#todoText').focus();
+   });
+   todoList.append(item);
+ });
+}
+
+function renderSuggestions(){
+ const suggestions = $('#suggestions');
+ suggestions.replaceChildren();
+ const recent = new Map();
+ Object.keys(data).sort().reverse().some(date=>{
+   for(const task of [...(data[date]?.todos || [])].reverse()){
+     if(task.task && !recent.has(task.task)) recent.set(task.task, task.est || 0);
+     if(recent.size === 5) return true;
+   }
+   return false;
+ });
+ for(const category of categories){
+   if(recent.size === 5) break;
+   if(!recent.has(category)) recent.set(category, 0);
+ }
+ if(!recent.size) return;
+ const label = document.createElement('span');
+ label.className = 'small';
+ label.textContent = '最近のTo-do・カテゴリから入力';
+ suggestions.append(label);
+ for(const [title, duration] of recent){
+   const button = document.createElement('button');
+   button.type = 'button';
+   button.className = 'chip';
+   button.textContent = title;
+   button.addEventListener('click', ()=>{
+     $('#todoText').value = title;
+     $('#todoEst').value = duration || '';
+     refreshTodoOptions();
+     $('#todoFeedback').textContent = '';
+   });
+   suggestions.append(button);
+ }
+}
+
+function refreshTodoOptions(){
+ const minutes = Number($('#todoEst').value);
+ const values = [$('#todoStart').value, minutes ? minutes + '分' : ''].filter(Boolean);
+ $('#todoOptionsLabel').textContent = values.length ? values.join(' ・ ') + ' ／ 変更' : '開始時刻・予定分を設定';
+ $('#quickTimes').hidden = dateInput.value !== todayISO();
+ $$('#quickMinutes button').forEach(button=>{
+   button.setAttribute('aria-pressed', String(Number(button.dataset.duration) === minutes));
+ });
+}
+
+function initTodosUI(){
+ const form = $('#todoForm');
+ const title = $('#todoText');
+ const start = $('#todoStart');
+ const estimate = $('#todoEst');
+ title.addEventListener('input', ()=>$('#todoFeedback').textContent = '');
+ start.addEventListener('input', refreshTodoOptions);
+ estimate.addEventListener('input', refreshTodoOptions);
+ $$('#quickMinutes button').forEach(button=>{
+   button.addEventListener('click', ()=>{
+     estimate.value = estimate.value === button.dataset.duration ? '' : button.dataset.duration;
+     refreshTodoOptions();
+   });
+ });
+ $$('#quickTimes button').forEach(button=>{
+   button.addEventListener('click', ()=>{
+     const now = new Date();
+     now.setMinutes(now.getMinutes() + Number(button.dataset.offset));
+     if(iso(now) !== dateInput.value) selectDate(iso(now));
+     start.value = displayTime(now);
+     refreshTodoOptions();
+   });
+ });
+ form.addEventListener('submit', event=>{
+   event.preventDefault();
+   const task = title.value.trim();
+   if(!task){
+     title.value = '';
+     title.reportValidity();
+     return;
+   }
+   const date = dateInput.value;
+   const est = Math.max(0, parseInt(estimate.value, 10) || 0);
+   data[date].todos.push({task, est, done:false, startTime:start.value});
+   form.reset();
+   $('#todoOptions').open = false;
+   $('#todoFeedback').textContent = `「${task}」を追加しました。`;
+   refreshTodoOptions();
+   updateTodos();
+   renderSuggestions();
+ });
+ renderSuggestions();
+}
+
+function startTask(task){
+ task.startedAt = Date.now();
+ delete task.snoozeUntil;
+ updateTodos();
+}
+
+function setComplete(task, done){
+ task.done = done;
+ delete task.snoozeUntil;
+ if(!done) delete task.startedAt;
+ updateTodos();
+}
+
+let audioContext;
+let soundEnabled = false;
+const notifiedTasks = new WeakMap();
+
+function playChime(){
+ if(audioContext?.state !== 'running') return false;
+ const start = audioContext.currentTime;
+ [660, 880].forEach((frequency, index)=>{
+   const oscillator = audioContext.createOscillator();
+   const gain = audioContext.createGain();
+   const at = start + index * .17;
+   oscillator.frequency.value = frequency;
+   gain.gain.setValueAtTime(.12, at);
+   gain.gain.exponentialRampToValueAtTime(.001, at + .22);
+   oscillator.connect(gain).connect(audioContext.destination);
+   oscillator.start(at);
+   oscillator.stop(at + .23);
+ });
+ return true;
+}
+
+async function toggleSound(){
+ const status = $('#soundStatus');
+ if(soundEnabled){
+   soundEnabled = false;
+   status.textContent = 'お知らせ音をオフにしました。';
+ }else{
+   const Audio = window.AudioContext || window.webkitAudioContext;
+   if(!Audio){
+     status.textContent = 'このブラウザでは画面表示でお知らせします。';
+     return;
+   }
+   try {
+     audioContext ||= new Audio();
+     await audioContext.resume();
+     soundEnabled = playChime();
+     status.textContent = soundEnabled ? 'お知らせ音をオンにしました。' : '音を再生できませんでした。';
+   }catch{
+     status.textContent = '音を再生できませんでした。';
+   }
+ }
+ $('#enableSound').textContent = soundEnabled ? 'お知らせ音をオフ' : 'お知らせ音をオン';
+ $('#enableSound').setAttribute('aria-pressed', String(soundEnabled));
+}
+
+function setText(element, value){
+ if(element.textContent !== value) element.textContent = value;
+}
+
+function refreshReminder(){
+ const now = Date.now();
+ const today = todayISO();
+ const current = [];
+ for(const [date, record] of Object.entries(data)){
+   for(const task of record.todos || []){
+     if(task.done) continue;
+     const dueAt = scheduledAt(date, task);
+     const crossesMidnight = task.snoozeUntil && iso(new Date(task.snoozeUntil)) === today;
+     const startedToday = task.startedAt && iso(new Date(task.startedAt)) === today;
+     if(date === today || crossesMidnight || startedToday) current.push({date, task, dueAt});
+   }
+ }
+
+ const waiting = current.filter(({task, dueAt})=>!task.startedAt && Number.isFinite(dueAt));
+ const due = waiting.filter(entry=>entry.dueAt <= now).sort((a,b)=>a.dueAt - b.dueAt);
+ const active = current.filter(({task})=>task.startedAt).sort((a,b)=>b.task.startedAt - a.task.startedAt);
+ const next = waiting.filter(entry=>entry.dueAt > now).sort((a,b)=>a.dueAt - b.dueAt);
+ const entry = due[0] || active[0] || next[0];
+ const card = $('#startCard');
+ const start = $('#startNow');
+ const snooze = $('#snooze');
+ const jump = $('#goToTask');
+ card.classList.toggle('is-due', Boolean(due.length));
+ card.classList.toggle('is-active', !due.length && Boolean(active.length));
+ $('#startActions').hidden = !entry;
+ start.hidden = !due.length && !active.length;
+ snooze.hidden = !due.length;
+ jump.hidden = !entry;
+ if(!entry){
+   setText($('#startTask'), '時刻を設定した予定はありません');
+   setText($('#startDetail'), 'To-doに開始時刻を入れると、ここに表示されます。');
+ }else{
+   const {date, task, dueAt} = entry;
+   setText($('#startTask'), task.task);
+   const detail = due.length
+     ? `開始時刻の ${displayTime(dueAt)} になりました${due.length > 1 ? `（他 ${due.length - 1} 件）` : ''}。`
+     : task.startedAt
+       ? `${displayTime(task.startedAt)} に開始しました。`
+       : `${displayTime(dueAt)} から${task.est ? `（予定 ${task.est}分）` : ''}`;
+   setText($('#startDetail'), detail);
+   setText(start, task.startedAt ? '完了する' : '今すぐ始める');
+   start.onclick = ()=>task.startedAt ? setComplete(task, true) : startTask(task);
+   snooze.onclick = ()=>{
+     task.snoozeUntil = Date.now() + 10 * 60 * 1000;
+     updateTodos();
+   };
+   jump.onclick = ()=>{
+     selectDate(date);
+     const index = data[date].todos.indexOf(task);
+     todoList.children[index]?.querySelector('input[type=checkbox]')?.focus();
+   };
+ }
+ if(soundEnabled && !document.hidden && due.some(({task, dueAt})=>notifiedTasks.get(task) !== dueAt)){
+   if(playChime()) due.forEach(({task, dueAt})=>notifiedTasks.set(task, dueAt));
+ }
+ const marked = new Set(due.map(({task})=>task));
+ (data[dateInput.value]?.todos || []).forEach((task, index)=>{
+   const item = todoList.children[index];
+   if(!item?.classList.contains('todo-item')) return;
+   const isDue = marked.has(task);
+   item.classList.toggle('is-due', isDue);
+   item.querySelector('[data-due]').hidden = !isDue;
+ });
+ const timeOptions = $('#quickTimes');
+ timeOptions.hidden = dateInput.value !== today;
+}
+
+
+function renderDayDetail(){
+ const date = dateInput.value;
+ const rec = data[date] || {categories:{}, todos:[]};
+ dayDetailBody.innerHTML = '';
+ Object.entries(rec.categories||{}).forEach(([cat,v])=>{
+   const tr = document.createElement('tr');
+   tr.innerHTML = `<td><span class="cat-color" data-cat-swatch="${escapeHTML(cat)}" style="background:${escapeHTML(validColor(colors[cat]))}"></span>${escapeHTML(cat)}</td><td>${v.minutes||0}</td><td>${escapeHTML(v.memo||'')}</td>`;
+   dayDetailBody.appendChild(tr);
+ });
+}
+
+function updateTodayNumbers(){
+ const date = dateInput.value;
+ const rec = data[date] || {categories:{}, todos:[]};
+ const sum = minutesSum(rec.categories);
+ const cap = weekdayCaps[new Date(date+'T00:00:00').getDay()] || 0;
+ todayTotalEl.textContent = `${sum}分`;
+ todayCapEl.textContent = cap>0? `${cap}分` : '未設定';
+ const remain = Math.max(0, cap - sum);
+ todayRemainEl.textContent = cap>0 ? `${remain}分` : '-';
+}
+
+function renderCatchup(){
+ const date = dateInput.value;
+ const {mon, sun} = getWeekRange(date);
+ // 週の未達To-do
+ const days = listDays(mon, 7);
+ const unDone = []; // {task, est, date}
+ days.forEach(d=>{
+   const rec = data[d];
+   if(!rec) return;
+   (rec.todos||[]).forEach(t=>{ if(!t.done) unDone.push({task:t.task, est:t.est||0, date:d}); });
+ });
+ catchUpBox.innerHTML = '';
+ if(unDone.length===0){ catchUpBox.innerHTML = '<div class="small ok">未達To‑doはありません。</div>'; return; }
+
+ // 直近7日（今日含め）で空き時間を算出
+ const next7 = listDays(date, 7);
+ const avail = next7.map(d=>{
+   const cap = weekdayCaps[new Date(d+'T00:00:00').getDay()]||0;
+   const used = minutesSum((data[d]||{}).categories||{});
+   return {date:d, free: Math.max(0, cap - used)};
+ }).sort((a,b)=> b.free - a.free);
+
+ // 表示
+ unDone.forEach(t=>{
+   const p = document.createElement('div');
+   const best = avail.find(a=> a.free >= t.est ); // 推定分を満たす候補
+   p.className = 'hint small';
+   p.style.marginBottom='6px';
+   p.innerHTML = `
+     <div><span class="badge">未達</span> ${escapeHTML(t.task)} ${t.est?`（必要${t.est}分）`:''} <span class="small">[元日:${t.date}]</span></div>
+     <div style="margin-top:4px">
+       補える候補:
+       ${ best
+           ? `<strong>${best.date}</strong>（空き ${best.free}分）`
+           : avail.length ? `${avail[0].date}（空き ${avail[0].free}分：不足${Math.max(0,(t.est||0)-avail[0].free)}分）` : '候補なし'
+         }
+     </div>`;
+   catchUpBox.appendChild(p);
+ });
+}
+
+function renderWeekStatus(){
+ const date = dateInput.value;
+ const {mon, sun} = getWeekRange(date);
+ const days = listDays(mon, 7);
+ let todoTotal=0, todoDone=0;
+ let capSum=0, usedSum=0;
+ days.forEach(d=>{
+   const rec = data[d];
+   capSum += weekdayCaps[new Date(d+'T00:00:00').getDay()]||0;
+   usedSum += minutesSum((rec?.categories)||{});
+   if(rec?.todos){
+     todoTotal += rec.todos.length;
+     todoDone += rec.todos.filter(t=>t.done).length;
+   }
+ });
+ const todoRate = todoTotal? Math.round(100*todoDone/todoTotal):0;
+ const timeRate = capSum? Math.round(100*usedSum/capSum):0;
+ weekStatusBox.innerHTML = `
+   <div>対象週：<span class="pill">${mon} 〜 ${sun}</span></div>
+   <div style="margin-top:6px">To‑do達成：<b>${todoDone}/${todoTotal}</b>（${todoRate}%）</div>
+   <div>時間利用：<b>${formatMinutes(usedSum)}</b> / ${formatMinutes(capSum)}（${timeRate}%）</div>
+   <div class="small" style="margin-top:6px">※ 達成率は週のTo‑do合計に対する完了数、時間利用率は曜日上限に対する実績の割合です。</div>
+ `;
+}
+
+/* ====== グラフ ====== */
+function chartSeries(period){
+ const date = dateInput.value;
+ const selected = new Date(date + 'T00:00:00');
+ const year = selected.getFullYear();
+ const month = selected.getMonth();
+ const dates = period === 'day' ? [date] : period === 'week'
+   ? listDays(getWeekRange(date).mon, 7)
+   : listDays(iso(new Date(year, month, 1)), new Date(year, month + 1, 0).getDate());
+ const names = [...new Set(dates.flatMap(day=>Object.keys(data[day]?.categories || {})))];
+ const series = names.map(name=>{
+   ensureColor(name);
+   const minutes = dates.map(day=>data[day]?.categories?.[name]?.minutes || 0);
+   return {name, color:validColor(colors[name]), minutes, sum:minutes.reduce((a,b)=>a+b, 0)};
+ }).filter(item=>item.sum > 0);
+ return {dates, series};
+}
+
+function drawPie(ctx, width, height, series){
+ const total = series.reduce((sum, item)=>sum + item.sum, 0);
+ const radius = Math.min(width, height) / 2 - 12;
+ let angle = -Math.PI / 2;
+ for(const {color, sum} of series){
+   const end = angle + Math.PI * 2 * sum / total;
+   ctx.beginPath();
+   ctx.moveTo(width / 2, height / 2);
+   ctx.arc(width / 2, height / 2, radius, angle, end);
+   ctx.closePath();
+   ctx.fillStyle = color;
+   ctx.fill();
+   angle = end;
+ }
+}
+
+function drawStacked(ctx, width, height, dates, series){
+ const left = 53;
+ const top = 14;
+ const bottom = height - 28;
+ const plotHeight = bottom - top;
+ const plotWidth = width - left - 10;
+ const totals = dates.map((_, index)=>series.reduce((sum, item)=>sum + item.minutes[index], 0));
+ const step = Math.max(15, Math.ceil(Math.max(...totals) / 60) * 15);
+ const max = step * 4;
+ const spacing = plotWidth / dates.length;
+ ctx.font = '11px system-ui';
+ ctx.textAlign = 'right';
+ for(let tick = 0; tick <= 4; tick++){
+   const y = bottom - plotHeight * tick / 4;
+   ctx.fillStyle = '#605970';
+   ctx.fillText(tick * step + '分', left - 5, y + 4);
+   ctx.fillStyle = '#e5daef';
+   ctx.fillRect(left, y, plotWidth, 1);
+ }
+ dates.forEach((date, index)=>{
+   const center = left + spacing * (index + .5);
+   const barWidth = Math.min(28, spacing * .73);
+   let y = bottom;
+   for(const {minutes, color} of series){
+     const barHeight = minutes[index] / max * plotHeight;
+     y -= barHeight;
+     ctx.fillStyle = color;
+     ctx.fillRect(center - barWidth / 2, y, barWidth, barHeight);
+   }
+   if(dates.length <= 7 || index % 5 === 0){
+     ctx.textAlign = 'center';
+     ctx.fillStyle = '#605970';
+     const [, month, day] = date.split('-');
+     ctx.fillText(dates.length <= 7 ? `${Number(month)}/${Number(day)}` : Number(day) + '日', center, bottom + 17);
+   }
+ });
+}
+
+function drawChart(period){
+ const canvas = $('#chartCanvas');
+ const frame = canvas.parentElement;
+ const status = $('#chartStatus');
+ const legend = $('#chartLegend');
+ const {dates, series} = chartSeries(period);
+ frame.hidden = !series.length;
+ status.textContent = series.length ? '' : 'この期間の時間記録はありません。';
+ legend.replaceChildren();
+ if(!series.length) return;
+ const width = frame.clientWidth;
+ const height = frame.clientHeight;
+ if(width < 90 || height < 28) return;
+ const ratio = window.devicePixelRatio || 1;
+ canvas.width = Math.round(width * ratio);
+ canvas.height = Math.round(height * ratio);
+ const ctx = canvas.getContext('2d');
+ ctx.scale(ratio, ratio);
+ if(period === 'day') drawPie(ctx, width, height, series);
+ else drawStacked(ctx, width, height, dates, series);
+ for(const {name, color, sum} of series){
+   const row = document.createElement('li');
+   const swatch = document.createElement('span');
+   swatch.className = 'cat-color';
+   swatch.style.backgroundColor = color;
+   row.append(swatch, `${name} ${sum}分`);
+   legend.append(row);
+ }
+}
+
+function drawChartsIfWanted(){
+ if($('#chartSection').open) drawChart(periodSelect.value);
+}
+
+/* ====== 入出力 ====== */
+function loadDay(date){
+ // 存在しなければ0埋め
+ data[date] ||= {categories:{}, todos:[]};
+ data[date].categories ||= {};
+ data[date].todos ||= [];
+ // 新規カテゴリは0で表示
+ categories.forEach(cat=>{
+   if(!Object.prototype.hasOwnProperty.call(data[date].categories, cat)){
+     Object.defineProperty(data[date].categories, cat, {value:{minutes:0, memo:''}, writable:true, enumerable:true, configurable:true});
+   }
+ });
+ drawCurrentDayRows();
+ renderTodos();
+ renderDayDetail();
+ updateTodayNumbers();
+ renderCatchup();
+ renderWeekStatus();
+ saveStatusEl.textContent = '';
+ renderSuggestions();
+ refreshTodoOptions();
+ refreshReminder();
+}
+function saveDay(){
+ const date = dateInput.value;
+ if(!data[date]) data[date]={categories:{}, todos:[]};
+ $$('#dayInputsTable [data-min]').forEach(input=>{
+   const cat = input.dataset.min;
+   const minutes = Math.max(0, parseInt(input.value, 10) || 0);
+   const memo = input.closest('tr').querySelector('textarea').value.trim();
+   Object.defineProperty(data[date].categories, cat, {value:{minutes, memo}, writable:true, enumerable:true, configurable:true});
+ });
+ // To‑doはそのまま別UIで保存しているのでここでは扱わない
+ saveAll();
+ saveStatusEl.textContent = `保存完了：${new Date().toLocaleTimeString()}`;
+ renderDayDetail(); updateTodayNumbers(); drawChartsIfWanted(); renderCatchup(); renderWeekStatus();
+}
+
+/* ====== イベント束ね ====== */
+function initWeekdayCapsUI(){
+ renderWeekdayCaps();
+ $('#saveCaps').onclick = ()=>{
+   $$('input[data-cap]').forEach(inp=>{
+     weekdayCaps[inp.dataset.cap] = Math.max(0, parseInt(inp.value)||0);
+   });
+   saveAll(); $('#capsStatus').textContent = '保存しました。'; updateTodayNumbers(); renderCatchup(); renderWeekStatus(); drawChartsIfWanted();
+ };
+}
+function initCategoryUI(){
+ renderCategories();
+ $('#addCategory').onclick = ()=>{
+   const name = $('#newCategory').value.trim();
+   const col = $('#newCategoryColor').value || randColor();
+   if(!name) return alert('カテゴリ名を入力してください');
+   if(categories.includes(name)) return alert('同名のカテゴリがあります');
+   categories.push(name); colors[name]=col; saveAll();
+   $('#newCategory').value=''; renderCategories(); drawCurrentDayRows(true); drawChartsIfWanted(); renderSuggestions();
+ };
+}
+
+function selectDate(date){
+ dateInput.value = date;
+ $('#todoFeedback').textContent = '';
+ loadDay(date);
+ drawChartsIfWanted();
+}
+
+function navDay(delta){
+ const d = new Date(dateInput.value + 'T00:00:00');
+ d.setDate(d.getDate() + delta);
+ selectDate(iso(d));
+}
+
+/* ====== 初期化 ====== */
+(function init(){
+ // 初期色割り当て
+ categories.forEach(ensureColor);
+ saveAll();
+
+ // 今日を選択
+ dateInput.value = todayISO();
+
+ // UI初期化
+ initCategoryUI();
+ initWeekdayCapsUI();
+ initTodosUI();
+
+ // 当日ロード
+ loadDay(dateInput.value);
+
+ // ボタン類
+ prevDay.onclick = ()=>navDay(-1);
+ nextDay.onclick = ()=>navDay(1);
+ $('#jumpToday').onclick = ()=>selectDate(todayISO());
+ dateInput.onchange = ()=>selectDate(dateInput.value || todayISO());
+ $('#enableSound').onclick = toggleSound;
+ document.addEventListener('visibilitychange', refreshReminder);
+ window.addEventListener('focus', refreshReminder);
+ window.addEventListener('pageshow', refreshReminder);
+ setInterval(refreshReminder, 1000);
+ $('#chartSection').addEventListener('toggle', drawChartsIfWanted);
+ periodSelect.onchange = drawChartsIfWanted;
+ window.addEventListener('resize', drawChartsIfWanted);
+ saveBtn.onclick = saveDay;
+ clearBtn.onclick = ()=>{
+   if(!confirm('この日のデータ（カテゴリ・To‑do）を削除しますか？')) return;
+   delete data[dateInput.value]; saveAll(); selectDate(dateInput.value);
+ };
+ showChartBtn.onclick = ()=> drawChart(periodSelect.value);
+})();
+
+</script>
+</body>
+</html>
