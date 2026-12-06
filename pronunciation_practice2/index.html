@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>英語独り言トレーナー</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      color: #362746;
+      background: #faf6fc;
+      --plum: #653d98;
+      --border: #e9dff0;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px max(12px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+      background: linear-gradient(160deg, #f1e5fb, #fff0eb 23rem, #faf6fc 42rem);
+    }
+
+    .responsive { max-width: 620px; margin: 0 auto; }
+
+    .hero {
+      position: relative;
+      padding: 25px 16px 15px;
+      border: 1px solid #fff;
+      border-radius: 26px;
+      background:
+        radial-gradient(ellipse at 15% 0%, #fff9 0 15%, transparent 16%),
+        radial-gradient(ellipse at 95% 10%, #fff6 0 23%, transparent 24%),
+        linear-gradient(115deg, #e3d3fa, #f9dbe6 72%, #ffe4d0);
+      box-shadow: 0 8px 24px #6d42651c;
+      margin-bottom: 23px;
+    }
+
+    h1 {
+      margin: 0 54px 18px 2px;
+      color: #4a2d68;
+      font-size: clamp(2rem, 9vw, 3rem);
+      line-height: 1.18;
+      letter-spacing: .035em;
+    }
+
+    .speed-control {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 48px;
+      padding: 0 13px;
+      border-radius: 15px;
+      color: #523476;
+      background: #fffc;
+    }
+
+    .speed-control label { font-size: .875rem; font-weight: 700; white-space: nowrap; }
+    #rate { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--plum); }
+
+    #hamburger {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+
+    label .burger {
+      position: fixed;
+      top: 40px;
+      right: max(29px, calc(env(safe-area-inset-right) + 17px), calc((100% - 620px) / 2 + 17px));
+      z-index: 3;
+      display: grid;
+      place-content: center;
+      gap: 4px;
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      color: var(--plum);
+      background: #fffc;
+      cursor: pointer;
+    }
+
+    .burger::before, .burger::after, .burger .bar {
+      content: "";
+      display: block;
+      width: 19px;
+      height: 2px;
+      border-radius: 3px;
+      background: currentColor;
+      transition: transform .18s ease, opacity .18s ease;
+    }
+
+    #hamburger:checked + label .burger::before { transform: translateY(6px) rotate(45deg); }
+    #hamburger:checked + label .burger::after { transform: translateY(-6px) rotate(-45deg); }
+    #hamburger:checked + label .burger .bar { opacity: 0; }
+
+    #menu {
+      position: fixed;
+      top: 94px;
+      right: max(25px, calc(env(safe-area-inset-right) + 13px), calc((100% - 620px) / 2 + 13px));
+      left: 12px;
+      z-index: 3;
+      display: none;
+      gap: 7px;
+      max-width: 280px;
+      margin-left: auto;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 12px 26px #3d235b30;
+    }
+
+    #menu a {
+      display: flex;
+      align-items: center;
+      min-height: 46px;
+      padding: 0 15px;
+      border-radius: 12px;
+      background: #f3eafa;
+      color: #53347a;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    #hamburger:checked ~ #menu { display: grid; }
+    #hamburger:checked ~ .light-dark {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      background: #2a173e50;
+    }
+
+    .category {
+      margin-bottom: 20px;
+      padding: 11px;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      background: #f7f0fb;
+      box-shadow: 0 6px 18px #58406c0c;
+    }
+
+    h2 {
+      margin: 0 0 11px;
+      padding: 9px 12px;
+      border-radius: 13px;
+      background: #eaddf7;
+      color: #523476;
+      font-size: 1.06rem;
+    }
+
+    .phrase {
+      padding: 14px 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #fff;
+    }
+
+    .phrase + .phrase { margin-top: 9px; }
+    .phrase > :first-child { font-weight: 700; line-height: 1.6; overflow-wrap: anywhere; }
+
+    .english {
+      display: none;
+      margin-top: 9px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: #f6effb;
+      color: #503564;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    button {
+      min-height: 44px;
+      padding: 5px 8px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      font: inherit;
+      font-size: .875rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:active { filter: brightness(.95); }
+    :focus-visible, #hamburger:focus-visible + label .burger { outline: 2px solid var(--plum); outline-offset: 2px; }
+
+    .phrase > button { margin-top: 9px; background: #fff; color: #5c3d85; border-color: #e1d2ef; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 9px;
+    }
+
+    .controls button:nth-child(1) { background: #eee4fb; color: #543481; }
+    .controls button:nth-child(2) { background: #fbe0e9; color: #842f51; }
+    .controls button:nth-child(3) { background: #e6f4ef; color: #275c4d; }
+
+    .controls audio {
+      display: block;
+      grid-column: 1 / -1;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .recording-status { grid-column: 1 / -1; color: #653d68; font-size: .8rem; }
+    .recording-status:empty { display: none; }
+
+    @media (min-width: 480px) {
+      body { padding-top: 32px; }
+      .hero { padding-inline: 23px; }
+      label .burger { top: 52px; }
+      #menu { top: 106px; }
+      .category { padding: 15px; }
+      .phrase { padding: 16px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .burger::before, .burger::after, .burger .bar { transition: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="responsive">
+  <header class="hero">
+    <h1>Daily Pronounce</h1>
+    <input type="checkbox" id="hamburger" aria-label="メニュー">
+    <label for="hamburger">
+      <span class="burger" aria-hidden="true"><span class="bar"></span></span>
+    </label>
+    <label class="light-dark" for="hamburger"></label>
+    <div id="menu">
+      <a href="index2.html#daily-conversation-at-home1">Daily conversation at home1</a>
+    </div>
+    <div class="speed-control">
+      <label for="rate">スピード: <span id="rate-value">1</span>x</label>
+      <input type="range" min="0.3" max="1" step="0.1" value="1" id="rate" onchange="updateRate()">
+    </div>
+  </header>
+
+  <div id="app"></div>
+</div>
+
+<script>
+const phrases = {
+  'Lesson phrases': [
+    { en: "I’ll practice my pronunciation today too.", ja: "今日も発音練習しよ。", audio: "lesson201.mp3" },
+    { en: "Oh! I have to listen to Radio English Conversation.", ja: "あ！ラジオ英会話聞かなきゃ。", audio: "lesson202.mp3" },
+    { en: "I’ll watch English Communication 1.", ja: "英語コミニケーション１見よっと。", audio: "lesson203.mp3" },
+    { en: "I’ll watch an English show.", ja: "英語の番組見よっと。", audio: "lesson204.mp3" },
+    { en: "I’ll practice saying it many times.", ja: "何回も発音練習するぞ。", audio: "lesson205.mp3" },
+    { en: "I forgot to practice pronunciation.", ja: "発音練習するの忘れてた。", audio: "lesson206.mp3" },
+    { en: "I forgot to listen to Radio English Conversation.", ja: "ラジオ英会話聞くの忘れてた。", audio: "lesson207.mp3" },
+    { en: "I’ll practice with Shadow Me.", ja: "Shadow Meで発音練習しよ。", audio: "lesson208.mp3" },
+    { en: "I practiced a lot today.", ja: "今日は発音練習いっぱいした。", audio: "lesson209.mp3" },
+    { en: "Pronunciation is hard.", ja: "発音むずかしい。", audio: "lesson210.mp3" },
+    { en: "I don’t know what that word was.", ja: "今の単語なんて言ってるのか分からない。", audio: "lesson211.mp3" },
+    { en: "I don’t understand what that word means yet.", ja: "今の言葉と意味が自分はまだ分かってないです。", audio: "lesson212.mp3" },
+    { en: "Oh, I see! That’s what it means.", ja: "なるほどそういう意味なんだ。", audio: "lesson213.mp3" },
+    { en: "How should I answer in that case?", ja: "その場合どう答えたらいいのですか？", audio: "lesson214.mp3" },
+    { en: "What does that mean?", ja: "どういう意味ですか？", audio: "lesson215.mp3" },
+    { en: "What did you do today?", ja: "今日は何してましたか？", audio: "lesson216.mp3" },
+    { en: "What did you do last weekend?", ja: "先週末何してましたか？", audio: "lesson217.mp3" },
+    { en: "What will you do this weekend?", ja: "今週末何しますか？", audio: "lesson218.mp3" },
+    { en: "I think I said what I wanted to in today’s lesson.", ja: "今日のレッスンで言いたい事は言えたと思います。", audio: "lesson219.mp3" },
+    { en: "I think I’m still not good at listening.", ja: "自分は聞き取りがまだだと思います。", audio: "lesson220.mp3" }
+  ],
+  'Baseball Talk': [
+    { en: "I wonder if there’s a professional baseball game today.", ja: "今日はプロ野球やってるかな？", audio: "lesson301.mp3" },
+    { en: "Are the Hanshin Tigers winning today?", ja: "今日、阪神タイガース勝ってる？", audio: "lesson302.mp3" },
+    { en: "Did Shohei Ohtani hit a homer today?", ja: "今日、大谷翔平ホームラン打った？", audio: "lesson303.mp3" },
+    { en: "Come on, get him out!", ja: "頼む抑えてくれ。", audio: "lesson304.mp3" },
+    { en: "Come on, get a hit!", ja: "頼む打ってくれ。", audio: "lesson305.mp3" },
+    { en: "That ball was a slider.", ja: "今のボールスライダーだ。", audio: "lesson306.mp3" },
+    { en: "That ball moved a lot!", ja: "今のボールめっちゃ曲がってた。", audio: "lesson307.mp3" },
+    { en: "That pitch was fast!", ja: "今の球速い！", audio: "lesson308.mp3" },
+    { en: "That fastball was super fast!", ja: "直球めっちゃ速い！", audio: "lesson309.mp3" },
+    { en: "Strikeout!", ja: "三振！", audio: "lesson310.mp3" },
+    { en: "Get a strikeout here!", ja: "ここで三振取って！", audio: "lesson311.mp3" },
+    { en: "Big hit!", ja: "大きな当たり！", audio: "lesson312.mp3" },
+    { en: "That’s a big hit! Get in the stands!", ja: "大きいな当たり、スタンドへ入れ！", audio: "lesson313.mp3" },
+    { en: "Big hit — it’s a home run!", ja: "大きな当たりホームラン！", audio: "lesson314.mp3" },
+    { en: "Let’s get a double play here!", ja: "ここで、ダブルフレイ取って！", audio: "lesson315.mp3" },
+    { en: "They're walking him.", ja: "敬遠だ。", audio: "lesson316.mp3" },
+    { en: "Wow, they're giving him the intentional walk here?", ja: "申告敬遠かぁ。（皮肉まじりに）", audio: "lesson317.mp3" },
+    { en: "They're just gonna walk him?", ja: "申告敬遠かぁ！（軽く驚いたトーンで）", audio: "lesson318.mp3" },
+    { en: "Come on, Ohtani! Shut him down!", ja: "大谷翔平相手打者を抑えて！", audio: "lesson319.mp3" },
+    { en: "Come on, Ohtani, Get a hit here!", ja: "大谷翔平ここで打って！", audio: "lesson320.mp3" },
+    { en: "Oh no, that was an error.", ja: "あ！エラーした。", audio: "lesson321.mp3" },
+    { en: "It’s the bottom of the 5th now.", ja: "今、５回の裏。", audio: "lesson322.mp3" },
+    { en: "It’s the top of the 7th now.", ja: "今、７回表。", audio: "lesson323.mp3" },
+    { en: "We’re up!", ja: "攻撃中。", audio: "lesson324.mp3" },
+    { en: "We’re on defense!", ja: "守備中。", audio: "lesson325.mp3" }, 
+    { en: "The game’s really close today — who knows who will win.", ja: "今日の試合僅差でどうなるか分からない。", audio: "lesson326.mp3" },
+    { en: "A big win today! It’s been a while!", ja: "今日は久しぶりに快勝だ！", audio: "lesson327.mp3" },
+    { en: "Man, no one's scoring.", ja: "得点入らないなぁ。", audio: "lesson328.mp3" },
+    { en: "This game's a pitcher's duel.", ja: "得点入らないなぁ。（投手戦だね）", audio: "lesson329.mp3" },
+    { en: "I think Iwasaki is the next pitcher.", ja: "次のピッチャーは、岩崎かな。", audio: "lesson330.mp3" },
+    { en: "The pitcher’s changing now.", ja: "ここで、ピッチャー交代だ。", audio: "lesson331.mp3" },
+    { en: "They should change the pitcher now.", ja: "ここでピッチャー交代しなきゃ。", audio: "lesson332.mp3" },
+    { en: "Damn, he gave up a hit.", ja: "打たれた。（ちょっと悔しいトーン）", audio: "lesson333.mp3" },
+    { en: "He got hit!", ja: "打たれた。（一般的）", audio: "lesson334.mp3" },
+    { en: "Looks like he might get hit.", ja: "打たれそうな雰囲気。", audio: "lesson335.mp3" },
+    { en: "What’s gonna happen?", ja: "どうなる？", audio: "lesson336.mp3" },
+    { en: "Here we go...what now?", ja: "どうなる？（ワクワクorハラハラ）", audio: "lesson337.mp3" },
+    { en: "Come on, What are you doing?", ja: "何やってるの？", audio: "lesson338.mp3" },
+    { en: "Good thing Kirishiki held them!", ja: "桐敷選手抑えてくれて良かった。", audio: "lesson339.mp3" },
+    { en: "What’s the score right now?", ja: "今、試合何対何？", audio: "lesson340.mp3" },
+  ],
+};
+
+let currentRate = 1;
+let mediaRecorder;
+let recordingDatabase;
+let microphoneRequest = null;
+const recordingSessions = new WeakMap();
+let preferredVoice = null;
+
+function updateRate() {
+  const rateSlider = document.getElementById('rate');
+  currentRate = parseFloat(rateSlider.value);
+  document.getElementById('rate-value').textContent = currentRate;
+}
+
+function playAudio(file) {
+  const audio = new Audio(file);
+  audio.play();
+}
+
+function speak(text, rate = currentRate) {
+  speechSynthesis.cancel();
+  function play() {
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-US';
+    utterance.rate = rate;
+    utterance.pitch = 1.0;
+    utterance.voice = preferredVoice || speechSynthesis.getVoices().find(v => v.lang === 'en-US' && /Google US English/i.test(v.name));
+    speechSynthesis.speak(utterance);
+  }
+  if (speechSynthesis.getVoices().length === 0) {
+    speechSynthesis.onvoiceschanged = play;
+  } else {
+    play();
+  }
+}
+
+function toggleTranslation(button) {
+  const p = button.parentElement.querySelector('.english');
+  p.style.display = p.style.display === 'block' ? 'none' : 'block';
+}
+
+function openRecordingDatabase() {
+  if (!recordingDatabase) {
+    recordingDatabase = new Promise((resolve, reject) => {
+      const request = indexedDB.open('2word-training-recordings', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('recordings');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    }).catch(error => {
+      recordingDatabase = null;
+      throw error;
+    });
+  }
+  return recordingDatabase;
+}
+
+async function saveRecording(key, blob) {
+  const database = await openRecordingDatabase();
+  await new Promise((resolve, reject) => {
+    const transaction = database.transaction('recordings', 'readwrite');
+    transaction.objectStore('recordings').put(blob, key);
+    transaction.oncomplete = resolve;
+    transaction.onabort = () => reject(transaction.error);
+  });
+}
+
+function setRecordingSource(playback, blob) {
+  const previousUrl = playback.getAttribute('src');
+  const url = URL.createObjectURL(blob);
+  playback.src = url;
+  if (previousUrl) URL.revokeObjectURL(previousUrl);
+}
+
+async function restoreRecordings() {
+  try {
+    const database = await openRecordingDatabase();
+    const request = database.transaction('recordings').objectStore('recordings').openCursor();
+    request.onsuccess = () => {
+      const cursor = request.result;
+      if (!cursor) return;
+      const playback = document.getElementById('playback-' + cursor.key);
+      if (playback && !playback.hasAttribute('src')) {
+        setRecordingSource(playback, cursor.value);
+        if (!recordingSessions.has(playback)) {
+          document.getElementById('recording-status-' + cursor.key).textContent = '録音を保存済み';
+        }
+      }
+      cursor.continue();
+    };
+    request.onerror = () => console.warn('保存済みの録音を読み込めませんでした。', request.error);
+  } catch (error) {
+    console.warn('保存済みの録音を読み込めませんでした。', error);
+  }
+}
+
+async function startRecording(key) {
+  if (microphoneRequest) return;
+  stopRecording();
+  const request = {};
+  microphoneRequest = request;
+
+  const playback = document.getElementById('playback-' + key);
+  const status = document.getElementById('recording-status-' + key);
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (microphoneRequest !== request) {
+      stream.getTracks().forEach(track => track.stop());
+      return;
+    }
+
+    // Chromium と Safari で、そのブラウザが使える録音形式を選ぶ。
+    const mimeType = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm']
+      .find(type => MediaRecorder.isTypeSupported(type));
+    const options = { audioBitsPerSecond: 128000 };
+    if (mimeType) options.mimeType = mimeType;
+    const recorder = new MediaRecorder(stream, options);
+    const chunks = [];
+    let recordingError = false;
+
+    recorder.ondataavailable = event => {
+      if (event.data.size > 0) chunks.push(event.data);
+    };
+
+    recorder.onerror = () => { recordingError = true; };
+
+    recorder.onstop = async () => {
+      stream.getTracks().forEach(track => track.stop());
+      if (mediaRecorder === recorder) {
+        mediaRecorder = null;
+      }
+
+      const blob = new Blob(chunks, { type: chunks[0]?.type || recorder.mimeType });
+      if (recordingError || !blob.size) {
+        if (recordingSessions.get(playback) === recorder) {
+          status.textContent = '録音できませんでした。もう一度お試しください。';
+        }
+        return;
+      }
+
+      setRecordingSource(playback, blob);
+      if (recordingSessions.get(playback) === recorder) {
+        status.textContent = '録音を保存中…';
+      }
+      try {
+        await saveRecording(key, blob);
+        if (recordingSessions.get(playback) === recorder) {
+          status.textContent = '録音を保存済み';
+        }
+      } catch (error) {
+        if (recordingSessions.get(playback) === recorder) {
+          status.textContent = '録音を保存できませんでした。このページを開いている間は再生できます。';
+        }
+        console.warn('録音を保存できませんでした。', error);
+      }
+    };
+
+    recorder.start();
+    mediaRecorder = recorder;
+    recordingSessions.set(playback, recorder);
+    status.textContent = '録音中…';
+  } catch (err) {
+    if (stream) stream.getTracks().forEach(track => track.stop());
+    if (microphoneRequest === request) alert("録音に失敗しました: " + err.message);
+  } finally {
+    if (microphoneRequest === request) microphoneRequest = null;
+  }
+}
+
+function stopRecording() {
+  microphoneRequest = null;
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    mediaRecorder.stop();
+    mediaRecorder.stream.getTracks().forEach(track => track.stop());
+  }
+}
+
+function render() {
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+
+  Object.entries(phrases).forEach(([category, items]) => {
+    const div = document.createElement('div');
+    div.className = 'category';
+    const h2 = document.createElement('h2');
+    h2.textContent = category;
+    if (category === 'Lesson phrases') h2.id = 'lesson-phrases';
+    div.appendChild(h2);
+
+    items.forEach((item) => {
+      const key = item.audio || JSON.stringify([category, item.en, item.ja]);
+      const p = document.createElement('div');
+      p.className = 'phrase';
+
+      const ja = document.createElement('div');
+      ja.textContent = item.ja;
+      p.appendChild(ja);
+
+      const toggleBtn = document.createElement('button');
+      toggleBtn.textContent = '英文表示/非表示';
+      toggleBtn.onclick = function () {
+        toggleTranslation(this);
+      };
+      p.appendChild(toggleBtn);
+
+      const en = document.createElement('div');
+      en.className = 'english';
+      en.textContent = item.en;
+      p.appendChild(en);
+
+      const controls = document.createElement('div');
+      controls.className = 'controls';
+
+      const speakBtn = document.createElement('button');
+      speakBtn.textContent = '発音';
+      speakBtn.onclick = () => {
+        if (item.audio) {
+          playAudio(item.audio);
+        } else {
+          speak(item.en);
+        }
+      };
+      controls.appendChild(speakBtn);
+
+      const recordBtn = document.createElement('button');
+      recordBtn.textContent = '録音';
+      recordBtn.onclick = () => startRecording(key);
+      controls.appendChild(recordBtn);
+
+      const stopBtn = document.createElement('button');
+      stopBtn.textContent = '停止';
+      stopBtn.onclick = () => stopRecording();
+      controls.appendChild(stopBtn);
+
+      const playback = document.createElement('audio');
+      playback.controls = true;
+      playback.id = 'playback-' + key;
+      controls.appendChild(playback);
+
+      const status = document.createElement('div');
+      status.id = 'recording-status-' + key;
+      status.className = 'recording-status';
+      status.setAttribute('role', 'status');
+      controls.appendChild(status);
+
+      p.appendChild(controls);
+      div.appendChild(p);
+    });
+
+    app.appendChild(div);
+  });
+}
+
+render();
+restoreRecordings();
+</script>
+</body>
+</html>
