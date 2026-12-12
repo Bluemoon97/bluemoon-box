@@ -143,6 +143,7 @@ if (scanSuccess) {
    ========================================== */
 
 async function startBarcodeReader() {
+    prepareScanControls();
     stopBarcodeReader();
     const operation = captureCocartlyBarcodeOperation();
 
@@ -526,6 +527,8 @@ function barcodeResult(result, err) {
 
     }
 
+    // A camera still pointed at the previous item must not reopen it.
+    if (barcodeReadMode === "normal" && janCode === lastSavedCode) return;
     const now = Date.now();
 
     /*
@@ -703,6 +706,7 @@ function stopBarcodeReader() {
    ========================================== */
 
 function openManualProductRegistration(janCode) {
+    continuousSource = barcodeReadMode === "normal" && productRegistrationReturnMode === "normal";
     resetProductPurchaseInputs();
     editingProductId = null;
     productPriceCalculation = null;
@@ -866,6 +870,20 @@ function openManualProductRegistration(janCode) {
    ========================================== */
 
 async function barcodeSuccess(janCode) {
+    document.getElementById("scanSuccess").hidden = true;
+    if (replacingProductCode) {
+        const duplicate = products.some(item => item.active && item.id !== editingProductId &&
+            (item.janCode === janCode || item.jan === janCode));
+        if (duplicate) {
+            alert(t("purchase.validation.duplicateCode"));
+            readCode();
+            return;
+        }
+        returnToProductForm(janCode);
+        return;
+    }
+    lastSavedCode = "";
+    document.getElementById("scanRegistrationResult").hidden = true;
     const operation = captureCocartlyBarcodeOperation();
 
     /*
@@ -1846,4 +1864,100 @@ async function openJanInput() {
 
     stopBarcodeReader();
     return barcodeSuccess(janCode);
+}
+
+// Keep the preference separate from product data, including on shared devices.
+let continuousSource = false;
+let lastSavedCode = "";
+let replacingProductCode = false;
+
+function scanPreferenceKey() {
+    return "cocartly:scan:" + location.pathname + ":" + CocartlyOwnerStorage.getOwner();
+}
+
+function resetRegistrationScan() {
+    continuousSource = false;
+    replacingProductCode = false;
+    lastSavedCode = "";
+}
+
+window.addEventListener("cocartly-auth-owner-changing", resetRegistrationScan);
+
+function prepareScanControls() {
+    document.getElementById("scanSuccess").hidden = true;
+    const normal = barcodeReadMode === "normal" && !replacingProductCode;
+    const continuous = document.getElementById("continuousRegistration");
+    document.getElementById("continuousRegistrationLabel").hidden = !normal;
+    document.getElementById("continuousRegistrationText").textContent = t("scan.continuous");
+    document.getElementById("restartReader").textContent = t("scan.retry");
+    if (normal) {
+        try {
+            continuous.checked = localStorage.getItem(scanPreferenceKey()) === "1";
+        } catch {
+            // Use the current selection if the browser blocks preference storage.
+        }
+    }
+    if (replacingProductCode) {
+        for (const id of ["btnCancelScan", "btnBackCode"]) {
+            document.getElementById(id).textContent = t("product.registered.backProduct");
+        }
+    }
+    const notice = document.getElementById("scanRegistrationResult");
+    notice.hidden = !normal || !lastSavedCode;
+    notice.textContent = notice.hidden ? "" : t("scan.next");
+}
+
+document.getElementById("continuousRegistration").addEventListener("change", event => {
+    try {
+        localStorage.setItem(scanPreferenceKey(), event.target.checked ? "1" : "0");
+    } catch {
+        // The checkbox still works for this session.
+    }
+});
+
+document.getElementById("restartReader").addEventListener("click", () => {
+    lastSavedCode = "";
+    readCode();
+});
+
+document.getElementById("rescanProduct").addEventListener("click", () => {
+    replacingProductCode = true;
+    lastSavedCode = "";
+    barcodeReadMode = "normal";
+    document.getElementById("productScreen").hidden = true;
+    document.getElementById("codeScreen").hidden = false;
+    readCode();
+});
+
+function returnToProductForm(code) {
+    stopBarcodeReader();
+    replacingProductCode = false;
+    document.getElementById("scanSuccess").hidden = true;
+    document.getElementById("codeScreen").hidden = true;
+    document.getElementById("productScreen").hidden = false;
+    if (code) {
+        document.getElementById("txtJanCode").value = code;
+        document.getElementById("productMessage").textContent = "";
+        if (editingProductId === null && productRegistrationReturnMode === "normal") {
+            continuousSource = true;
+        }
+    }
+    document.getElementById("rescanProduct").scrollIntoView({block: "center"});
+}
+
+function afterProductRegistration(product, share, wasEditing) {
+    const next = continuousSource && !wasEditing && productRegistrationReturnMode === "normal" &&
+        document.getElementById("continuousRegistration").checked;
+    const owner = CocartlyOwnerStorage.snapshot();
+    continuousSource = false;
+    if (share) CocartlySharing.reviewProduct(product, wasEditing);
+    if (!next) return;
+    const resume = () => {
+        if (!CocartlyOwnerStorage.isCurrent(owner) || document.getElementById("productScreen").hidden) return;
+        lastSavedCode = product.janCode || product.jan || "";
+        openCode();
+    };
+    const dialog = document.getElementById("contributionDialog");
+    if (dialog.open) dialog.addEventListener("close", resume, {once: true});
+    else resume();
 }

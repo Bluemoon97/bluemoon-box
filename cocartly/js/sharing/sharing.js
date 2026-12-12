@@ -61,7 +61,7 @@ const CocartlySharing = (() => {
             Number.isInteger(report.quantity) && report.quantity > 0);
     }
 
-    function renderReport(report) {
+    function renderReport({report, recordId, editing}) {
         const row = document.createElement("div");
         row.className = "contribution-row";
         const isPrice = report.kind === "price";
@@ -97,9 +97,6 @@ const CocartlySharing = (() => {
         let discount;
         if (isPrice) {
             const label = document.createElement("label");
-            const verification = document.createElement("p");
-            verification.textContent = t("contribution.verifyPrice");
-            row.append(verification);
             label.textContent = t("contribution.discount");
             discount = document.createElement("select");
             for (const type of ["", "none", "store", "personal", "unknown"]) {
@@ -119,6 +116,16 @@ const CocartlySharing = (() => {
             if (discount) discount.disabled = true;
             status.textContent = t("shared.previewOnly");
         });
+        const verification = document.createElement("p");
+        verification.className = "share-guidance";
+        verification.textContent = t(isPrice ? "contribution.verifyPrice" : "contribution.verifyProduct");
+        row.append(verification);
+        if (editing) {
+            const note = document.createElement("p");
+            note.className = "share-guidance";
+            note.textContent = t("contribution.editNote");
+            row.append(note);
+        }
         row.append(send, status);
         return row;
     }
@@ -136,7 +143,7 @@ const CocartlySharing = (() => {
         const dialog = document.getElementById("contributionDialog");
         if (dialog.open) return;
         const list = document.getElementById("contributionReports");
-        const valid = reports.filter(reportValid);
+        const valid = reports.filter(entry => entry.recordId && reportValid(entry.report));
         list.replaceChildren(...valid.map(renderReport));
         document.getElementById("contributionSkipped").hidden = valid.length === reports.length;
         dialog.showModal();
@@ -152,7 +159,13 @@ const CocartlySharing = (() => {
         consume,
         offerPurchase,
         refreshLanguage,
-        reviewProduct(product) { review([productReport(product)]); },
-        reviewPurchases(histories) { review(histories.map(purchaseReport)); }
+        reviewProduct(product, editing = false) {
+            review([{report: productReport(product), recordId: product.id, editing}]);
+        },
+        reviewPurchases(histories, editing = false) {
+            review(histories.map(history => ({
+                report: purchaseReport(history), recordId: history.id, editing
+            })));
+        }
     };
 })();
