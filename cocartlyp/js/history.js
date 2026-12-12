@@ -3014,8 +3014,8 @@ function saveCurrentPriceRecord() {
     displayPriceHistory();
 
     const sharePrice = CocartlySharing.consume("chkSharePurchasePrice");
-    if (sharePrice && isNewPurchase) {
-        CocartlyOwnerStorage.afterCommit(() => CocartlySharing.reviewPurchases([history]));
+    if (sharePrice) {
+        CocartlyOwnerStorage.afterCommit(() => CocartlySharing.reviewPurchases([history], !isNewPurchase));
     }
 }
 
@@ -3169,7 +3169,7 @@ function editPriceHistoryRecord(
 
     }
 
-    CocartlySharing.offerPurchase(false);
+    CocartlySharing.offerPurchase(true);
     editingPriceHistoryId =
         historyId;
 

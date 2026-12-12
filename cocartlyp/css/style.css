@@ -562,6 +562,7 @@ nav button:active {
 
 }
 
+#productScreen .shareOption,
 .shareOption {
 
     display: flex;
@@ -586,6 +587,7 @@ nav button:active {
 
 }
 
+#productScreen .shareOption input[type="checkbox"],
 .shareOption input[type="checkbox"] {
 
     flex: 0 0 auto;
@@ -3213,9 +3215,12 @@ button {
 
 #productScreen .shareBox {
 
+    box-sizing: border-box;
+    text-align: left;
+
     margin-top: 18px;
 
-    padding: 14px;
+    padding: 8px;
 
     border: 1px solid #e4d7cc;
 
@@ -12592,4 +12597,63 @@ main#app {
 #noticeScreen .home-install-guide ol {
     margin-block: 0.65rem;
     padding-inline-start: 1.35rem;
+}
+
+#codeScreen .scanButtons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#continuousRegistrationLabel:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    margin: 0.5rem 0;
+    color: #523b6a;
+}
+#continuousRegistrationLabel[hidden], #scanRegistrationResult[hidden] {
+    display: none;
+}
+#continuousRegistration {
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0;
+    accent-color: #775695;
+}
+#codeScreen #scanRegistrationResult {
+    color: #32684c;
+    font-weight: 600;
+}
+#contributionDialog .contribution-row .share-guidance,
+#app .shareBox .shareDescription {
+    display: block;
+    color: #68616e;
+    line-height: 1.6;
+    font-size: 0.85rem;
+}
+
+#productScreen .shareOption {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 12px 10px;
+    text-align: left;
+}
+
+#productScreen .shareOption input[type="checkbox"] {
+    margin: 0;
+    padding: 0;
+}
+
+#productScreen .shareText {
+    flex: none;
+    width: 100%;
+    text-align: left;
+    container-type: inline-size;
+}
+
+#productScreen .shareTitle {
+    font-size: clamp(0.8125rem, 5.3cqi, 0.9375rem);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
 }

@@ -12007,6 +12007,7 @@ function openBarcode() {
 }
 
 function openProduct() {
+    resetRegistrationScan();
     CocartlySharing.consume("chkShareProduct");
 
     if (editingProductId === null) resetProductPurchaseInputs();
@@ -20539,9 +20540,9 @@ function saveProduct() {
     }
 
     displayProducts();
-    if (shareProduct) {
-        CocartlyOwnerStorage.afterCommit(() => CocartlySharing.reviewProduct(product));
-    }
+    CocartlyOwnerStorage.afterCommit(() => {
+        afterProductRegistration(product, shareProduct, Boolean(previousProduct));
+    });
 
     /*
      購入予定の商品選択から
@@ -21870,6 +21871,11 @@ function openCode() {
 }
 
 function backHomeFromCode() {
+    if (replacingProductCode) {
+        returnToProductForm();
+        return;
+    }
+    resetRegistrationScan();
 
     /*
      カメラを停止
@@ -23430,6 +23436,7 @@ function updateSettingsScreenLanguage() {
 }
 
 function updateProductScreenLanguage() {
+    document.getElementById("rescanProduct").textContent = t("scan.retry");
 
     const purchaseDateLabel = document.querySelector('label[for="txtProductPurchaseDate"]');
     if (purchaseDateLabel) purchaseDateLabel.textContent = t("purchase.date");
@@ -24487,6 +24494,7 @@ function updateProductScreenLanguage() {
    ========================================== */
 
 function openHome() {
+    resetRegistrationScan();
 
     hideAllScreens();
 
@@ -25550,6 +25558,7 @@ function displayDeletedProducts() {
    ========================================== */
 
 function editProduct(productId) {
+    resetRegistrationScan();
 
     const product = products.find(
 
@@ -25751,6 +25760,7 @@ function resetSavedProductForm() {
 }
 
 function cancelProductEdit() {
+    resetRegistrationScan();
 
     resetProductPurchaseInputs();
 

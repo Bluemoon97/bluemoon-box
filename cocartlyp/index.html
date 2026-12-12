@@ -1036,7 +1036,13 @@
 
             </p>
 
+            <p id="scanRegistrationResult" role="status" hidden></p>
+            <label id="continuousRegistrationLabel" class="shareOption" hidden>
+                <input type="checkbox" id="continuousRegistration">
+                <span id="continuousRegistrationText">連続で商品を登録する</span>
+            </label>
             <div class="scanButtons">
+                <button type="button" id="restartReader" class="btn-sub">読み取り直す</button>
 
                 <button id="btnFlash" class="btn-sub">
                     🔦 ライト
@@ -1240,6 +1246,7 @@
 
             <input type="text" id="txtJanCode" inputmode="numeric" maxlength="14" placeholder="バーコード読取時に自動入力" readonly>
 
+            <button type="button" id="rescanProduct" class="master-manage-button">読み取り直す</button>
             <p class="jan-code-guide">
                 ※ バーコードがある商品は「コード読取」から登録してください。
             </p>
@@ -1542,8 +1549,8 @@
                 <label for="chkShareProduct" class="shareOption">
                     <input type="checkbox" id="chkShareProduct">
                     <span class="shareText">
-                        <span class="shareTitle" data-i18n="product.shareTitle">商品情報をCocartlyの商品マスターに共有</span>
-                        <span class="shareDescription" data-i18n="product.shareDescription">商品名・商品コード・ジャンル・内容量を確認してから送信できます。価格や購入先は共有されません。</span>
+                        <span class="shareTitle" data-i18n="product.shareTitle">Cocartlyの商品マスターに共有</span>
+                        <span class="shareDescription" data-i18n="product.shareDescription">送信前に共有内容を確認できます。</span>
                     </span>
                 </label>
             </div>
@@ -1949,7 +1956,10 @@
                 <div class="shareBox" data-contribution-enabled hidden>
                     <label for="chkShareShoppingPrices" class="shareOption">
                         <input type="checkbox" id="chkShareShoppingPrices">
-                        <span data-i18n="contribution.priceTitle">この購入価格を地域の価格比較に共有</span>
+                        <span class="shareText">
+                        <span class="shareTitle" data-i18n="contribution.priceTitle">この購入価格を地域の価格比較に共有</span>
+                        <span class="shareDescription" data-i18n="product.shareDescription">送信前に共有内容を確認できます。</span>
+                    </span>
                     </label>
                 </div>
             </div>
@@ -3105,7 +3115,10 @@
             <div class="shareBox" data-contribution-enabled hidden>
                 <label for="chkSharePurchasePrice" class="shareOption">
                     <input type="checkbox" id="chkSharePurchasePrice">
-                    <span data-i18n="contribution.priceTitle">この購入価格を地域の価格比較に共有</span>
+                    <span class="shareText">
+                        <span class="shareTitle" data-i18n="contribution.priceTitle">この購入価格を地域の価格比較に共有</span>
+                        <span class="shareDescription" data-i18n="product.shareDescription">送信前に共有内容を確認できます。</span>
+                    </span>
                 </label>
             </div>
                 <button type="button" class="purchase-save-button" onclick="saveCurrentPriceRecord()">
@@ -4243,7 +4256,10 @@
             <div class="shareBox" data-contribution-enabled hidden>
                 <label for="chkShareReceiptPrices" class="shareOption">
                     <input type="checkbox" id="chkShareReceiptPrices">
-                    <span data-i18n="contribution.priceTitle">この購入価格を地域の価格比較に共有</span>
+                    <span class="shareText">
+                        <span class="shareTitle" data-i18n="contribution.priceTitle">この購入価格を地域の価格比較に共有</span>
+                        <span class="shareDescription" data-i18n="product.shareDescription">送信前に共有内容を確認できます。</span>
+                    </span>
                 </label>
             </div>
             <button type="button" id="receiptSave" class="receipt-action" data-receipt="save" onclick="CocartlyReceipt.save()" disabled>確認して保存</button>
