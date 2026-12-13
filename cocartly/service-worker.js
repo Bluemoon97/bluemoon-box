@@ -9,7 +9,7 @@
 */
 
 const CACHE_NAME =
-    "cocartly-v44-share-title";
+    "cocartly-v45-multilingual-layout";
 
 
 /* ==========================================
