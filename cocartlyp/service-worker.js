@@ -9,7 +9,7 @@
 */
 
 const CACHE_PREFIX = "cocartly-receipt:" + new URL("./", self.location.href).pathname + ":";
-const CACHE_NAME = CACHE_PREFIX + "v63-receipt-share-title";
+const CACHE_NAME = CACHE_PREFIX + "v64-receipt-multilingual-layout";
 
 
 /* ==========================================

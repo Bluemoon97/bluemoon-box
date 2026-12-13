@@ -253,6 +253,7 @@ function readCocartlyOwnerSetting(key) {
 
 function reloadCocartlyOwnerSettings() {
     cocartlyCurrentLanguage = loadCocartlyLanguage() || detectCocartlyLanguage();
+    document.documentElement.lang = cocartlyCurrentLanguage;
 }
 
 function loadCocartlyLanguage() {
@@ -15553,6 +15554,7 @@ const COCARTLY_TRANSLATIONS = {
 let cocartlyCurrentLanguage =
     loadCocartlyLanguage() ||
     detectCocartlyLanguage();
+document.documentElement.lang = cocartlyCurrentLanguage;
 
 
 /*
@@ -15577,6 +15579,7 @@ function setCocartlyLanguage(
     const normalizedLanguage = normalizeCocartlyLanguage(language);
     CocartlyOwnerStorage.setItem(COCARTLY_LANGUAGE_STORAGE_KEY, normalizedLanguage);
     cocartlyCurrentLanguage = normalizedLanguage;
+    document.documentElement.lang = cocartlyCurrentLanguage;
 }
 
 

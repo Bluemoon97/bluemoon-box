@@ -536,7 +536,7 @@ nav button:active {
 
     display: inline-block;
 
-    width: 96px;
+    width: auto;
 
     color: #888;
 
@@ -12657,3 +12657,140 @@ main#app {
     overflow-wrap: anywhere;
     text-wrap: balance;
 }
+
+/* Multilingual cards and dialogs. Prefer word boundaries before emergency breaks. */
+#app, #contributionDialog, #cocartlyContactDialog, #storeNameFullPopup {
+    overflow-wrap: anywhere;
+    line-break: strict;
+    hyphens: manual;
+}
+#app :is(button, label, h2, h3, h4, p, strong, small),
+#contributionDialog :is(li, p, button), #cocartlyContactDialog :is(label, button, p) {
+    overflow-wrap: anywhere;
+    line-break: strict;
+}
+#app :is(.product-card h3, .product-value, .history-card-header strong,
+    .shopping-item-name, .store-name-ellipsis, .notice-card, .outing-card-name,
+    .outing-check-item-name, .registered-jan-history-row strong, .purchase-product-card),
+#contributionDialog li, #storeNameFullPopup {
+    word-break: normal;
+    text-wrap: pretty;
+}
+:lang(ko) :is(.product-card, .history-card, .store-name-ellipsis, .shopping-item-name,
+    .shopping-detail-card, .registered-jan-card, .purchase-product-card, #contributionDialog) {
+    word-break: keep-all;
+}
+html:lang(ko) #app :is(.product-card h3, .product-value, .history-card-header strong,
+    .shopping-item-name, .store-name-ellipsis, .registered-jan-history-row strong),
+html:lang(ko) #contributionDialog li { word-break: keep-all; }
+@supports (word-break: auto-phrase) {
+    html:lang(ja) #app :is(.product-card h3, .product-value, .history-card-header strong,
+        .shopping-item-name, .store-name-ellipsis, .purchase-product-card),
+    html:lang(ja) #contributionDialog li { word-break: auto-phrase; }
+}
+
+/* Both product and purchase reports, including multiple items. */
+#contributionReports, #contributionDialog .contribution-row {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+}
+#contributionDialog .contribution-row > * { min-width: 0; max-width: 100%; }
+#contributionDialog .contribution-row ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    text-align: left;
+}
+#contributionDialog .contribution-row li {
+    list-style: none;
+    padding: 0;
+    line-height: 1.55;
+    text-align: left;
+}
+#contributionDialog .contribution-row li + li { margin-top: .35em; }
+
+/* Intrinsic widths put a whole value on the next line before splitting it. */
+.product-card p:has(> .product-label) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .12em .45em;
+    text-align: left;
+}
+.product-card .product-label, .product-card .product-value {
+    display: inline-block;
+    width: auto;
+    max-width: 100%;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+.product-card .product-label { flex: 0 1 auto; min-width: min(6rem, 100%); }
+.product-card .product-value { flex: 1 1 auto; min-width: 0; }
+#app .shopping-store-candidate, #app .store-name-ellipsis,
+#priceRecordScreen .store-name-ellipsis {
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    white-space: normal;
+    text-overflow: clip;
+    line-height: 1.5;
+}
+#app .store-name-ellipsis { overflow: visible; text-align: left; }
+.history-card-header, .registered-jan-history-row, .history-card-buttons,
+.master-buttons, .tax-calc-buttons, .volume-label-row, .tax-price-label-row {
+    flex-wrap: wrap;
+    row-gap: .4rem;
+}
+.history-card-header strong, .registered-jan-history-row > div { flex: 1 1 9rem; min-width: 0; }
+.history-card-header .history-price, .registered-jan-history-row > span {
+    flex: 0 1 auto;
+    max-width: 100%;
+    margin-inline-start: auto;
+    font-variant-numeric: tabular-nums;
+}
+#app :is(.registered-price-summary, .shopping-detail-price-summary, .history-summary-grid):not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+}
+#app :is(.registered-price-summary, .shopping-detail-price-summary, .history-summary-grid) > div {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    flex-basis: max-content;
+}
+#app .history-summary-grid > div { min-width: min(100%, calc(50% - 4px)); }
+#app :is(.settings-menu-button, .shopping-item-row, .screen-title-row, .history-product-summary,
+    .outing-card-button, .master-card, .outing-check-card, .shopping-card,
+    .outing-past-card, .outing-past-month-header, .product-sub-buttons, .history-view-switch,
+    .shopping-view-switch, .scanButtons, .notice-card, .cocartly-account-card) > * {
+    min-width: 0;
+    max-width: 100%;
+}
+#app :is(.home-main-label, .home-utility-label, .home-code-label, .scanButtons .btn-sub,
+    .shopping-view-button, .shopping-category-button, .favorite-product-button,
+    .screen-title-row h2, .screen-help-button, .settings-menu-button, .outing-past-status,
+    .outing-card-count, .outing-past-card > span:last-child, .outing-past-month-header > span:last-child),
+#app #shoppingScreen.lang-fr header h2, #app #checkScreen.lang-fr #btnOutingHelp {
+    white-space: normal;
+    max-width: 100%;
+    text-wrap: balance;
+}
+#app .product-buttons button { height: auto; min-height: 40px; }
+#app .master-buttons button { height: auto; min-height: 38px; max-width: 100%; }
+#app .scanButtons .btn-sub { height: auto; min-height: 44px; }
+#app :is(.shopping-store-price-row, .tax-price-input-row, .master-input-area,
+    .purchase-input-area, .setup-card, .settings-basic-item, .shopping-detail-card,
+    .shopping-store-check-card, .product-card) :is(input:not([type="checkbox"]):not([type="radio"]), select) {
+    min-width: 0;
+    max-width: 100%;
+}
+
+#app #receiptScreen :is(.receipt-card, .receipt-numbers, #receiptRows, .receipt-check, .receipt-action, #receiptStatus) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+#app #receiptScreen :is(.receipt-numbers, .receipt-check, #receiptRows) > *,
+#app #receiptScreen :is(input, select, textarea) { min-width: 0; max-width: 100%; }
+#app #receiptScreen .receipt-action { height: auto; min-height: 44px; }
