@@ -286,6 +286,13 @@ button:disabled { opacity: .65; cursor: default; }
 .todo-item.done { background: #eef3eb; }
 .card :is(label, summary, .small) { overflow-wrap: anywhere; }
 #todoSection > summary .pill { margin-inline-start: 6px; }
+.help-card { padding-block: 6px; }
+.help-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding-block: 4px 12px; }
+.help-content h2 { margin-bottom: 5px; }
+.help-content p, .help-content li { overflow-wrap: anywhere; }
+.help-content ul { margin: 0; padding-inline-start: 1.25em; }
+.help-content li + li { margin-top: 6px; }
+.help-content .small { margin-top: 5px; }
 </style>
 </head>
 <body>
@@ -295,6 +302,47 @@ button:disabled { opacity: .65; cursor: default; }
 </header>
 <main class="wrap">
   <div class="main-column">
+    <details class="card help-card">
+      <summary>使い方</summary>
+      <div class="help-content">
+        <section>
+          <h2>教材を追加する</h2>
+          <p>「教材・練習の管理」→「＋ 教材・練習を追加」を開きます。名前を入力して「教材・練習を登録」を押すと、「＋ 学習を追加」から選べるようになります。</p>
+        </section>
+        <section>
+          <h2>平日・週末の予定を繰り返す</h2>
+          <p>「教材・練習の管理」で教材名を開き、曜日・予定分・開始時刻を入力して「設定を保存」を押します。該当する日の「今日の学習」に予定が並びます。</p>
+          <ul>
+            <li><strong>平日だけ</strong> 月・火・水・木・金を選び、たとえば22:00に設定します。</li>
+            <li><strong>週末だけ</strong> 土・日を選び、たとえば09:00に設定します。</li>
+          </ul>
+          <p class="small">開始時刻は教材ごとに1つです。曜日の「解除」→「設定を保存」で、その教材の繰り返しを止められます。</p>
+        </section>
+        <section>
+          <h2>今日だけ追加する・学習を記録する</h2>
+          <ul>
+            <li>「表示する日」を選び、「＋ 学習を追加」で教材と予定分を入れて「この日に追加」を押します。</li>
+            <li>「今日の学習」で教材名を開き、「始める」を押します。終わったら実績の分数を確認し、「○分で記録」を押します。</li>
+            <li>以前のメモを再利用するには「前回のメモ」を押します。教材ごとの「メモの型」を設定すると、記事の日付・ページ範囲・練習項目も入力できます。</li>
+            <li>あとから学習実績だけを入れる場合は、「学習の記録」→「＋ 実績を入力」を開きます。</li>
+          </ul>
+        </section>
+        <section>
+          <h2>予定や記録を間違えたとき</h2>
+          <ul>
+            <li><strong>今日の学習</strong> 教材名を開いて「今日だけ休む」を押すと、その日だけ休みになり、カードは「休み」で残ります。「休みを取り消す」で戻せます。</li>
+            <li><strong>学習の記録</strong> 該当する教材の「編集」から、実績の分数やメモを直せます。</li>
+            <li><strong>単発の学習To-do</strong> 該当項目の「編集」→「削除」で、その項目を消せます。</li>
+          </ul>
+        </section>
+        <section>
+          <h2>開始時刻のお知らせ</h2>
+          <p>開始時刻になると、画面上部に予定が出ます。「今すぐ始める」か「10分あと」を選べます。音を鳴らすには「お知らせの設定」→「お知らせ音をオン」を押します。</p>
+          <p class="small">お知らせは、このページを表示している間に動作します。</p>
+        </section>
+      </div>
+    </details>
+
     <div class="date-bar card">
       <div class="date-label"><label for="dateInput">表示する日</label><p id="weekdayLabel" class="small"></p></div>
       <div class="date-nav">
