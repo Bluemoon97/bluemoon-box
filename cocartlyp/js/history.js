@@ -707,6 +707,16 @@ function createHistoryCard(history) {
     }
 
 
+    if (history.purchaseTotal != null) {
+        const w = purchaseAmounts.labels();
+        priceCalculationHtml = CocartlyHTML.concat(priceCalculationHtml, CocartlyHTML.html`
+            <p class="history-price-detail">
+            ${w[3]} ${formatCurrencyPrice(history.purchaseTotal,historyCurrency)}
+            ${history.quantity > 1 && history.discountType !== "none" ? " · "+w[history.discountScope === "total" ? 2 : 1] : ""}
+            ${history.totalAdjusted ? " · "+w[7] : ""}
+            </p>`);
+    }
+
     /*
      計算前の表示価格
     */
@@ -2358,6 +2368,8 @@ function openPriceRecord(productId, { resume = false } = {}) {
 
     }
 
+    if (!resume) purchaseAmounts.start();
+
 }
 
 /* ==========================================
@@ -2574,6 +2586,8 @@ function updatePriceRecordStoreCountrySettings() {
 
     }
 
+    purchaseAmounts.refresh();
+
 }
 
 /* ==========================================
@@ -2722,8 +2736,8 @@ function saveCurrentPriceRecord() {
     const storeId =
         cmbStore.value;
 
-    const price =
-        txtPrice.value.trim();
+    const amounts = purchaseAmounts.read();
+    const price = amounts ? String(amounts.finalPrice) : "";
 
     const quantity =
         txtQuantity.value.trim();
@@ -2746,18 +2760,12 @@ function saveCurrentPriceRecord() {
 
     }
 
-    if (price === "") {
-
-        message.textContent =
-            t(
-                "purchase.validation.price"
-            );
-
-        txtPrice.focus();
-
+    if (!amounts) {
+        message.textContent = t("product.tax.inputError");
+        document.getElementById("purchaseTaxCalc").hidden = false;
         return;
-
     }
+    purchasePriceCalculation = amounts.unchanged ? null : amounts;
 
     /*
      商品コード重複チェック
@@ -2897,6 +2905,13 @@ function saveCurrentPriceRecord() {
 
         return;
 
+    }
+
+    // Persist the exact paid total alongside the per-item comparison price.
+    if (purchasePriceCalculation) {
+        const {purchaseTotal, discountScope, totalAdjusted, taxExcludedPrice, roundingMode} = amounts;
+        Object.assign(history, {purchaseTotal, discountScope, totalAdjusted, taxExcludedPrice, roundingMode});
+        savePriceHistory();
     }
 
     /*
@@ -3492,6 +3507,9 @@ function editPriceHistoryRecord(
     document.getElementById(
         "priceRecordMessage"
     ).textContent = "";
+
+    purchaseAmounts.start(history);
+    document.getElementById("cmbPriceRecordStore").onchange = updatePriceRecordStoreCountrySettings;
 
 }
 
@@ -4420,3 +4438,177 @@ function returnFromRegisteredJan() {
 
 }
 
+
+// Manual purchases only. Keep the typed price separate from the payable total.
+const purchaseAmounts = (() => {
+    const byId = id => document.getElementById(id);
+    const words = {
+        ja: ["値引きの対象","1点ごと","合計から","実際の購入合計（税込）","平均単価（税込）","自動計算に戻す","税込単価","合計を手動修正済み"],
+        en: ["Apply discount","Per item","To the total","Actual total incl. tax","Average incl. tax","Reset to calculated total","Unit price incl. tax","Total adjusted manually"],
+        fr: ["Appliquer la remise","Par article","Sur le total","Total payé TTC","Prix moyen TTC","Recalculer le total","Prix unitaire TTC","Total corrigé manuellement"],
+        ko: ["할인 적용 기준","개당","합계에서","실제 결제 총액(세금 포함)","평균 단가(세금 포함)","자동 계산으로 돌아가기","단가(세금 포함)","총액 직접 수정됨"],
+        "zh-CN": ["优惠方式","每件优惠","总额优惠","实付总额（含税）","平均单价（含税）","恢复自动计算","含税单价","已手动修改总额"],
+        "zh-TW": ["折扣方式","每件折扣","總額折扣","實付總額（含稅）","平均單價（含稅）","恢復自動計算","含稅單價","已手動調整總額"]
+    };
+    const labels = () => words[getCocartlyLanguage()] || words.en;
+    let gross, net, qty, type, discount, rate, custom, mode, scope, total, reset, summary;
+    let source, manual, country, old, changed;
+    let listeners;
+    function clear() {
+        listeners?.abort();
+        gross = source = old = null;
+        scope?.previousElementSibling?.remove();
+        total?.previousElementSibling?.remove();
+        for (const node of [scope,total,summary,reset]) node?.remove();
+    }
+    function install() {
+        if (gross && total.isConnected) return;
+        listeners?.abort();
+        listeners = new AbortController();
+        gross = byId("txtPriceRecordPrice");
+        net = byId("txtPurchaseTaxExcluded");
+        qty = byId("txtPriceRecordQuantity");
+        type = byId("cmbPurchaseDiscountType");
+        discount = byId("txtPurchaseDiscountValue");
+        rate = byId("cmbPurchaseTaxRate");
+        custom = byId("txtPurchaseCustomTaxRate");
+        mode = byId("cmbPurchaseRoundingMode");
+        scope = document.createElement("select");
+        scope.id = "purchaseDiscountScope";
+        scope.add(new Option("", "unit"));
+        scope.add(new Option("", "total"));
+        total = document.createElement("input");
+        total.id = "purchaseActualTotal";
+        total.type = "number";
+        total.min = "0";
+        total.inputMode = "decimal";
+        total.style.width = "100%";
+        const label = field => {
+            const el = document.createElement("label");
+            el.htmlFor = field.id;
+            return el;
+        };
+        discount.after(label(scope),scope);
+        reset = document.createElement("button");
+        reset.type = "button";
+        reset.className = "tax-calc-open-button";
+        reset.style.cssText = "white-space:normal;max-width:100%;height:auto";
+        summary = document.createElement("p");
+        summary.className = "shopping-detail-guide";
+        summary.setAttribute("aria-live","polite");
+        qty.after(label(total), total, summary, reset);
+        reset.onclick = () => { changed = true; manual = false; refresh(); };
+        for (const field of [gross,net,qty,type,discount,rate,custom,mode,scope,total]) {
+            field.addEventListener(field.tagName === "SELECT" ? "change" : "input", () => {
+                if (field === gross || field === net) source = field;
+                manual = field === total;
+                changed = true;
+                refresh();
+            }, {signal:listeners.signal});
+        }
+    }
+    function start(history = null) {
+        install();
+        old = history;
+        changed = false;
+        country = null;
+        const stored = history?.purchaseTotal != null;
+        source = stored && history.priceType === "taxExcluded" ? net : gross;
+        net.value = "";
+        if (stored) source.value = history.originalPrice;
+        if (!history) rate.value = 8;
+        if (!history) custom.value = "";
+        type.value = stored ? history.discountType : "none";
+        discount.value = stored ? history.discountValue : 0;
+        scope.value = stored ? history.discountScope || "unit" : "unit";
+        mode.value = stored ? history.roundingMode || "round" : "round";
+        manual = stored && history.totalAdjusted;
+        total.value = manual ? history.purchaseTotal : "";
+        byId("purchaseTaxCalc").hidden = true;
+        updatePriceRecordStoreCountrySettings();
+    }
+    // Exact decimal arithmetic in hundredths. Round once at the selected scope.
+    function hundredths(field) {
+        if (!/^\d{1,12}(?:\.\d{1,2})?$|^\.\d{1,2}$/.test(field.value)) return null;
+        return BigInt(Math.round(Number(field.value)*100));
+    }
+    function rounded(a,b) {
+        const offset = mode.value === "ceil" ? b-1n : mode.value === "floor" ? 0n : b/2n;
+        return Number((a+offset)/b);
+    }
+    function refresh() {
+        if (!gross || !source) return null;
+        const store = findStore(byId("cmbPriceRecordStore").value) ||
+            findStore(products.find(p=>p.id === recordingProductId)?.storeId);
+        const next = store?.country || "JP";
+        if (country && country !== next) {
+            manual = false;
+            changed = true;
+            custom.value = "";
+        }
+        country = next;
+        const currency = getCurrencyByCountry(country);
+        const scale = ["JPY","KRW"].includes(currency) ? 1 : 100;
+        const w = labels();
+        const count = Number(qty.value);
+        const multiple = count > 1 && type.value !== "none";
+        const whole = multiple && scope.value === "total";
+        scope.previousElementSibling.textContent = w[0];
+        scope.hidden = scope.previousElementSibling.hidden = !multiple;
+        scope.options[0].textContent = w[1];
+        scope.options[1].textContent = w[2];
+        total.previousElementSibling.textContent = w[3] + " (" + currency + ")";
+        total.step = String(1/scale);
+        reset.hidden = !manual;
+        reset.textContent = w[5];
+        const output = byId("purchaseTaxResult");
+        const other = source === gross ? net : gross;
+        const base = hundredths(source);
+        const tax = country === "JP" ? hundredths(rate) :
+            (custom.value === "" && !custom.validity.badInput ? 0n : hundredths(custom));
+        const cut = type.value === "none" ? 0n : hundredths(discount);
+        const fail = () => {
+            output.textContent = summary.textContent = source.value || manual ? t("product.tax.inputError") : "";
+            if (!manual) total.value = "";
+            return null;
+        };
+        if (base == null || tax == null) { other.value = ""; return fail(); }
+        const factor = 10000n + tax;
+        const beforeTax = source === net;
+        other.value = beforeTax ? rounded(base*factor*BigInt(scale),1000000n)/scale :
+            rounded(base*10000n,factor)/100;
+        if (!Number.isSafeInteger(count) || count < 1 || cut == null ||
+            (type.value === "percent" && cut > 10000n)) return fail();
+        const basis = base * BigInt(whole ? count : 1);
+        let amount = basis * 10000n;
+        if (type.value === "percent") amount = basis*(10000n-cut);
+        if (type.value === "yen") amount = (basis-cut)*10000n;
+        if (amount < 0n) amount = 0n;
+        const due = rounded(amount*(beforeTax ? factor : 10000n)*BigInt(scale),10000000000n)
+            * (whole ? 1 : count);
+        if (!Number.isSafeInteger(due)) return fail();
+        if (!manual) total.value = due/scale;
+        const paid = hundredths(total);
+        if (paid == null || (scale === 1 && paid%100n !== 0n)) return fail();
+        const actual = Number(paid)/100;
+        const unit = actual/count;
+        const detail = (count>1 ? w[4] : w[6]) + " " + formatCurrencyPrice(unit,currency);
+        output.textContent = detail;
+        summary.textContent = detail + (manual ? " · "+w[7] : "");
+        return {finalPrice:unit, originalPrice:Number(base)/100,
+            priceType:beforeTax ? "taxExcluded" : "taxIncluded",
+            taxRate:Number(tax)/100, discountType:type.value, discountValue:Number(cut)/100,
+            roundingMode:mode.value, taxExcludedPrice:beforeTax ? Number(amount)/1000000/(whole ? count : 1) : null,
+            purchaseTotal:actual, discountScope:whole ? "total" : "unit", totalAdjusted:!!manual};
+    }
+    function apply() {
+        if (refresh()) byId("purchaseTaxCalc").hidden = true;
+        else byId("purchaseTaxResult").textContent = t("product.tax.inputError");
+    }
+    function read() {
+        const result = refresh();
+        if (old && !changed && Number(qty.value) === Number(old.quantity || 1)) return {finalPrice:old.price, unchanged:true};
+        return result;
+    }
+    return {start,refresh,apply,read,labels,clear};
+})();

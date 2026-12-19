@@ -73,7 +73,9 @@ const CocartlySharing = (() => {
             ? [
                 ["code", report.code], ["country", report.country], ["region", report.region],
                 ["city", report.city], ["storeName", report.store], ["date", report.date],
-                ["price", formatCurrencyPrice(report.price, report.currency)], ["quantity", report.quantity]
+                ["price", report.quantity > 1 && report.price !== Number(report.price.toFixed(["JPY","KRW"].includes(report.currency) ? 0 : 2))
+                    ? purchaseAmounts.labels()[4] + " ≈ " + report.price.toFixed(2) + " " + report.currency
+                    : formatCurrencyPrice(report.price, report.currency)], ["quantity", report.quantity]
             ]
             : [
                 ["code", report.code], ["name", report.name],
