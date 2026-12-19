@@ -9,7 +9,7 @@
 */
 
 const CACHE_NAME =
-    "cocartly-v45-multilingual-layout";
+    "cocartly-v46-purchase-discount";
 
 
 /* ==========================================

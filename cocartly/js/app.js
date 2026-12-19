@@ -295,6 +295,7 @@ function setCocartlySafetyState(state) {
 }
 
 function resetCocartlyOwnerMemory() {
+    if (typeof purchaseAmounts !== "undefined") purchaseAmounts.clear();
     products.length = 0;
     priceHistory.length = 0;
     makers.length = 0;
@@ -10946,213 +10947,15 @@ function setupButtons() {
     }
 
     if (btnPurchaseTaxCalc) {
-        btnPurchaseTaxCalc.addEventListener(
-            "click",
-            () => {
-                const panel =
-                    document.getElementById(
-                        "purchaseTaxCalc"
-                    );
-                if (panel) {
-                    panel.hidden =
-                        !panel.hidden;
-                }
-            }
-        );
+        btnPurchaseTaxCalc.addEventListener("click", () => {
+            const panel = document.getElementById("purchaseTaxCalc");
+            panel.hidden = !panel.hidden;
+            if (!panel.hidden) updatePriceRecordStoreCountrySettings();
+        });
     }
-
-
     if (btnUsePurchaseTaxPrice) {
-
-        btnUsePurchaseTaxPrice.addEventListener(
-
-            "click",
-
-            () => {
-
-                const basePrice =
-                    document.getElementById(
-                        "txtPurchaseTaxExcluded"
-                    );
-
-                const taxRate =
-                    document.getElementById(
-                        "cmbPurchaseTaxRate"
-                    );
-
-                const customTaxRate =
-                    document.getElementById(
-                        "txtPurchaseCustomTaxRate"
-                    );
-
-                const discountType =
-                    document.getElementById(
-                        "cmbPurchaseDiscountType"
-                    );
-
-                const discountValue =
-                    document.getElementById(
-                        "txtPurchaseDiscountValue"
-                    );
-
-
-                /*
-                 今回選択している購入先から
-                 国・地域を取得
-
-                 購入先が未選択の場合は
-                 商品登録時の購入先を使用
-                */
-
-                const product =
-                    products.find(
-                        product =>
-                            product.id ===
-                            recordingProductId
-                    );
-
-                const purchaseStoreSelect =
-                    document.getElementById(
-                        "cmbPriceRecordStore"
-                    );
-
-                const selectedPurchaseStore =
-                    purchaseStoreSelect &&
-                        purchaseStoreSelect.value
-                        ? findStore(
-                            purchaseStoreSelect.value
-                        )
-                        : null;
-
-                const registeredStore =
-                    product &&
-                        product.storeId
-                        ? findStore(
-                            product.storeId
-                        )
-                        : null;
-
-                const productCountry =
-                    selectedPurchaseStore
-                        ? selectedPurchaseStore.country ||
-                        "JP"
-                        : registeredStore
-                            ? registeredStore.country ||
-                            "JP"
-                            : getCocartlyBaseCountry();
-
-
-                /*
-                 日本は選択された税率、
-                 海外は入力された税率を使用
-                */
-
-                const selectedTaxRate =
-                    productCountry === "JP"
-                        ? taxRate.value
-                        : customTaxRate.value;
-
-
-                /*
-                 国・地域から
-                 計算に使用する通貨を取得
-                */
-
-                const currency =
-                    getCurrencyByCountry(
-                        productCountry
-                    );
-
-
-                const result =
-                    document.getElementById(
-                        "purchaseTaxResult"
-                    );
-
-                const priceInput =
-                    document.getElementById(
-                        "txtPriceRecordPrice"
-                    );
-
-
-                /*
-                 端数処理を取得
-                */
-
-                const roundingMode =
-                    document.getElementById(
-                        "cmbPurchaseRoundingMode"
-                    ).value;
-
-
-                const calculation =
-                    calculateFinalPrice(
-
-                        basePrice.value,
-
-                        "taxExcluded",
-
-                        selectedTaxRate,
-
-                        discountType
-                            ? discountType.value
-                            : "none",
-
-                        discountValue
-                            ? discountValue.value
-                            : 0,
-
-                        currency,
-
-                        roundingMode
-                    );
-
-
-                if (!calculation) {
-
-                    result.textContent =
-                        t(
-                            "product.tax.inputError"
-                        );
-
-                    return;
-
-                }
-
-
-                const formattedPrice =
-                    formatCurrencyPrice(
-                        calculation.finalPrice,
-                        currency
-                    );
-
-
-                result.textContent =
-                    t(
-                        "purchase.taxIncludedPrice"
-                    ).replace(
-                        "{price}",
-                        formattedPrice
-                    );
-
-
-                priceInput.value =
-                    calculation.finalPrice;
-
-
-                /*
-                 履歴保存用に保持
-                */
-
-                purchasePriceCalculation =
-                    calculation;
-
-            }
-
-        );
-
+        btnUsePurchaseTaxPrice.addEventListener("click", () => purchaseAmounts.apply());
     }
-
 
     if (btnClosePurchaseTaxCalc) {
         btnClosePurchaseTaxCalc.addEventListener(
@@ -20118,6 +19921,7 @@ function backFromMasterScreen() {
         }
 
 
+        updatePriceRecordStoreCountrySettings();
         return;
 
     }
