@@ -330,7 +330,8 @@ button:disabled { opacity: .65; cursor: default; }
         <section>
           <h2>予定や記録を間違えたとき</h2>
           <ul>
-            <li><strong>今日の学習</strong> 教材名を開いて「今日だけ休む」を押すと、その日だけ休みになり、カードは「休み」で残ります。「休みを取り消す」で戻せます。</li>
+            <li><strong>この日に追加した予定</strong> 教材名を開き、「追加した予定を削除」を押します。「休み」にした予定も削除できます。同じ日に繰り返し予定があれば、その予定が表示されます。</li>
+            <li><strong>繰り返し予定を1日だけ休む</strong> 教材名を開いて「今日だけ休む」を押します。「休みを取り消す」で戻せます。</li>
             <li><strong>学習の記録</strong> 該当する教材の「編集」から、実績の分数やメモを直せます。</li>
             <li><strong>単発の学習To-do</strong> 該当項目の「編集」→「削除」で、その項目を消せます。</li>
           </ul>
@@ -941,6 +942,22 @@ function updateStudyPlan(entry, changes, message){
  openStudyCard(entry.name);
 }
 
+function removeManualStudy(date, name){
+ const sessions = data[date]?.study;
+ if(!ownValue(sessions, name)?.manual) return;
+ if(!confirm(`「${name}」をこの日に追加した予定から削除しますか？`)) return;
+ delete sessions[name];
+ saveAll();
+ renderStudyList();
+ refreshSummary();
+ const recurring = studyCards.has(name);
+ $('#studyStatus').textContent = recurring
+   ? `「${name}」の手動追加を削除し、繰り返し予定を表示しました。`
+   : `「${name}」の追加した予定を削除しました。`;
+ if(recurring) openStudyCard(name);
+ else $('#oneOffStudy summary').focus();
+}
+
 function saveLearningRecord(date, name, minutes, note){
  const record = {minutes, ...note};
  Object.defineProperty(studyDay(date).categories, name, {
@@ -1050,6 +1067,17 @@ function renderStudyList(keepOpen){
        updateStudyPlan(entry, {skipped:true, startedAt:null, snoozeUntil:null}, `「${name}」をこの日だけ休みにしました。`);
      };
      controls.append(form);
+   }
+   if(entry.manual){
+     const row = document.createElement('div');
+     row.className = 'row';
+     const button = document.createElement('button');
+     button.type = 'button';
+     button.className = 'ghost danger';
+     button.textContent = '追加した予定を削除';
+     button.onclick = ()=>removeManualStudy(date, name);
+     row.append(button);
+     controls.append(row);
    }
    studyCards.set(name, article);
    list.append(article);
