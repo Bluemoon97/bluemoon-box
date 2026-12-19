@@ -29,7 +29,7 @@ body {
   line-height: 1.55;
 }
 button, input, select, textarea { font: inherit; }
-button, input, select, textarea { min-width: 0; }
+button, input, select, textarea { min-width: 0; max-width: 100%; }
 button, input:not([type=checkbox]), select, textarea { min-height: 44px; border-radius: 12px; }
 button {
   padding: 8px 14px;
@@ -52,7 +52,25 @@ input:not([type=checkbox]), select, textarea {
   font-size: 16px;
   max-width: 100%;
 }
-input[type=date], input[type=time] { display: block; width: 100%; }
+/* Keep the native pickers inside their fields even with localized date text. */
+input[type=date], input[type=time] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+input::-webkit-date-and-time-value {
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  text-align: left;
+}
+input::-webkit-datetime-edit {
+  min-width: 0;
+  padding: 0;
+}
 input[type=color] { width: 44px; padding: 5px; }
 textarea { width: 100%; resize: vertical; display: block; }
 :focus-visible { outline: 3px solid #8264cd; outline-offset: 2px; }
@@ -90,7 +108,7 @@ header p { font-size: .8rem; color: var(--muted); margin-top: 3px; }
   margin: auto;
   padding: 0 max(14px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
 }
-.main-column, .side-column { display: grid; min-width: 0; gap: 14px; }
+.main-column, .side-column { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 14px; }
 .card {
   min-width: 0;
   padding: clamp(13px, 3vw, 22px);
@@ -100,12 +118,12 @@ header p { font-size: .8rem; color: var(--muted); margin-top: 3px; }
   box-shadow: 0 3px 12px #3d215709;
 }
 .row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .heading h2 { font-size: 1.16rem; }
 .small { font-size: .82rem; color: var(--muted); }
-.date-nav { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px auto; gap: 6px; margin: 10px 0 12px; align-items: center; }
+.date-nav { display: grid; align-items: center; }
 .date-nav button { padding-inline: 6px; }
-.daily-counts, #weekdayCaps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.daily-counts, #weekdayCaps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; overflow-wrap: anywhere; }
 .daily-counts div { background: #f4eef9; padding: 8px 5px; border-radius: 11px; text-align: center; }
 .daily-counts span { display: block; color: var(--muted); font-size: .75rem; }
 .daily-counts strong { display: block; font-size: .87rem; overflow-wrap: anywhere; }
@@ -132,7 +150,7 @@ summary {
   cursor: pointer;
 }
 .card > summary { padding-block: 7px; }
-.form-options { display: grid; gap: 12px; padding: 4px 0 10px; }
+.form-options { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 4px 0 10px; }
 .todo-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .todo-fields input { width: 100%; }
 #todoList { display: grid; gap: 8px; margin-top: 12px; }
@@ -206,13 +224,13 @@ input:not([type=checkbox]), select, textarea { border-color: #bdcec3; }
 .start-settings summary { font-weight: 550; min-height: 44px; }
 .date-bar { padding-block: 12px; display: grid; gap: 7px; grid-template-columns: minmax(0, 1fr); }
 .date-label { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
-.date-nav { margin: 0; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-.date-nav input { grid-column: 1; grid-row: 1; }
-.date-buttons { display: flex; gap: 4px; grid-column: 2; grid-row: 1; }
+.date-nav { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.date-picker { display: flex; min-width: 0; }
+/* Use the row's available width rather than the native control's intrinsic width. */
+.date-picker input { flex: 1 1 0; width: 0; }
+.date-buttons { display: flex; gap: 4px; }
 .date-buttons button { min-width: 44px; }
-input[type=date], input[type=time] { min-inline-size: 0; width: 100%; max-inline-size: 100%; }
-input::-webkit-date-and-time-value { min-inline-size: 0; text-align: left; }
-.card-list { display: grid; gap: 9px; }
+.card-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
 .card-list article, .material {
   min-width: 0;
   border: 1px solid var(--edge);
@@ -228,7 +246,7 @@ input::-webkit-date-and-time-value { min-inline-size: 0; text-align: left; }
 .study-card.is-due { background: #fff3e9; }
 .study-card.is-done { border-color: #c2d6c9; }
 .study-note-preview { overflow-wrap: anywhere; white-space: pre-wrap; }
-.stack { display: grid; min-width: 0; gap: 9px; margin-block: 6px; }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 9px; margin-block: 6px; }
 .stack label { min-width: 0; }
 .stack label :is(input:not([type=color]),select,textarea) { display: block; width: 100%; margin-top: 4px; }
 .stack .row { align-items: center; }
@@ -247,7 +265,7 @@ input::-webkit-date-and-time-value { min-inline-size: 0; text-align: left; }
 .weekdays .row { gap: 4px; }
 .weekdays label { display: inline-flex; min-height: 44px; min-width: 39px; align-items: center; justify-content: center; gap: 3px; border-radius: 9px; background: #edf4ee; padding-inline: 4px; }
 .weekdays input { margin: 0; accent-color: var(--accent); }
-.memo-widget { display: grid; gap: 7px; min-width: 0; }
+.memo-widget { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; min-width: 0; }
 .memo-widget .quick-row { margin-top: 0; }
 .memo-widget .chip { text-align: left; font-weight: 620; }
 .memo-widget textarea { min-height: 64px; }
@@ -257,10 +275,8 @@ input::-webkit-date-and-time-value { min-inline-size: 0; text-align: left; }
 #todoForm > .quick-row { align-items: stretch; }
 .todo-item { background: #fffdf9; }
 .chart-legend li { max-width: 100%; }
-@media (max-width: 480px) {
+@media (max-width: 600px) {
   .todo-fields, .date-nav { grid-template-columns: minmax(0, 1fr); }
-  .date-nav input, .date-buttons { grid-column: 1; grid-row: auto; }
-  .date-nav input { order: -1; }
   .date-buttons { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 8px; }
 }
 
@@ -268,6 +284,7 @@ button { max-inline-size: 100%; overflow-wrap: anywhere; }
 button:disabled { opacity: .65; cursor: default; }
 .daily-counts div, .hint { background: #e9f1e9; }
 .todo-item.done { background: #eef3eb; }
+.card :is(label, summary, .small) { overflow-wrap: anywhere; }
 #todoSection > summary .pill { margin-inline-start: 6px; }
 </style>
 </head>
@@ -281,12 +298,12 @@ button:disabled { opacity: .65; cursor: default; }
     <div class="date-bar card">
       <div class="date-label"><label for="dateInput">表示する日</label><p id="weekdayLabel" class="small"></p></div>
       <div class="date-nav">
+        <div class="date-picker"><input type="date" id="dateInput" required></div>
         <div class="date-buttons">
           <button type="button" id="prevDay" class="ghost" aria-label="前の日">〈</button>
           <button type="button" id="jumpToday" class="ghost">今日</button>
           <button type="button" id="nextDay" class="ghost" aria-label="次の日">〉</button>
         </div>
-        <input type="date" id="dateInput" required>
       </div>
     </div>
 
