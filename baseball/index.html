@@ -1505,346 +1505,7 @@
     /*====================================
       iPhone（STEP1：配置だけ）
     ====================================*/
-    @media screen and (max-width:430px) {
-      /*@media screen and (min-width:350px) and (max-width:767px) { */
-
-      /* 全体 */
-      #old-koshien-board {
-
-        display: flex;
-        flex-direction: column;
-
-        width: 100%;
-
-        gap: 16px;
-      }
-
-      /* 表示順 */
-      #top-area {
-        order: 1;
-      }
-
-      #home-team-area {
-        order: 2;
-      }
-
-      #away-team-area {
-        order: 3;
-      }
-
-      #pitcher-area {
-        position: static;
-        top: auto;
-      }
-
-      #toolbar {
-        position: static;
-        top: auto;
-      }
-
-      /*=========================
-        VISITOR、HOMEの打順・選手名・守備位置の大きさ変更
-      =========================*/
-      .board-column {
-        width: 34px;
-      }
-
-      .board-player {
-        width: 34px;
-        height: 110px;
-        font-size: 16.5px;
-      }
-
-      .board-pos {
-        width: 34px;
-        height: 34px;
-        font-size: 16.5px;
-      }
-
-      .board-order {
-        font-size: 16.5px;
-      }
-
-      /* VISITOR打順・選手名・守備位置サイズ変更 */
-
-      .away-column {
-        width: 34px;
-      }
-
-      .away-player {
-        width: 34px;
-        height: 110px;
-        font-size: 16.5px;
-      }
-
-      .away-pos {
-        width: 34px;
-        height: 34px;
-        font-size: 16.5px;
-      }
-
-      .away-order {
-        font-size: 16.5px;
-      }
-
-      /*=========================
-        バックスクリーン
-      =========================*/
-
-      #top-area {
-
-        display: flex;
-        justify-content: center;
-        align-items: flex-start;
-
-        width: 100%;
-
-        margin: 15px 0;
-      }
-
-      #center-tower {
-
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        width: 100%;
-      }
-
-      #tower-top {
-        width: 130px;
-        max-width: 130px;
-        left: 0;
-        margin: 0 auto;
-      }
-
-      #tower-main {
-        width: 240px;
-        max-width: 240px;
-        left: 0;
-        min-height: auto;
-      }
-
-      /*====================
-        旗
-      ====================*/
-
-      .flag-area {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        width: 100%;
-      }
-
-      .team-flag {
-
-        width: 42px;
-        height: 28px;
-        font-size: 16px;
-      }
-
-      #tower-top {
-        position: relative;
-      }
-
-      #away-flag {
-        position: absolute;
-        left: -18px;
-        top: -10px;
-      }
-
-      #home-flag {
-        position: absolute;
-        right: -18px;
-        top: -10px;
-      }
-
-      /*=====================
-        旗を肩へ
-      =====================*/
-
-      .flag-area {
-        position: relative;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 0;
-      }
-
-      #away-flag {
-        position: absolute;
-        left: -60px;
-        top: 35px;
-      }
-
-      #home-flag {
-        position: absolute;
-        right: -60px;
-        top: 35px;
-      }
-
-      /*====================
-        時計
-      ====================*/
-      #analog-clock {
-        width: 64px;
-        height: 64px;
-        right: 0;
-        top: 0;
-        left: -11px;
-        /* 左へ移動 */
-        top: -16px;
-        /* 上へ移動 */
-      }
-
-      /* 打順 */
-
-      #away-team-area {
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-        height: auto;
-      }
-
-      #away-order-board {
-        margin-bottom: 0px;
-        /* VISITOR,HOMEの間隔を広げる*/
-      }
-
-      /*========================
-        HOME（スコアボード）
-      ========================*/
-
-      #home-team-area {
-        width: 96%;
-        /* スコアボード枠幅 */
-        margin: 0 auto;
-        height: auto;
-      }
-
-      #score-board th,
-      #score-board td {
-        width: 15px;
-        /* スコアボード自体の幅の調整 */
-        height: 24px;
-        padding: 0;
-      }
-
-      #score-board input {
-        width: 15px;
-        font-size: 11px;
-      }
-
-      #score-board table {
-        width: auto;
-        margin: 0 auto;
-      }
-
-      /*==========================
-        打順ボードを画面いっぱいに
-      ==========================*/
-
-      /* 中央寄せ */
-      #away-order-board {
-        display: flex;
-        justify-content: center;
-      }
-
-      #koshien-board {
-        display: flex;
-        justify-content: center;
-      }
-
-      /*========================
-        VISITOR（打順）
-      ========================*/
-
-      #away-team-area {
-        width: 96%;
-        margin: 0 auto;
-        gap: 24px;
-        height: auto;
-      }
-
-      /* ---------- 投手エリア ---------- */
-
-      #pitcher-area {
-        margin-top: 720px;
-        /* 野手と投手の枠の隙間を開ける */
-        margin-left: 15px;
-        /* 枠の左を右に寄せる */
-        display: flex;
-        flex-direction: column;
-        gap: 185px;
-        align-items: center;
-        width: 96%;
-        /* 枠の右を左に寄せる */
-        height: 500px;
-      }
-
-      .pitcher-header {
-        height: 20px;
-        width: 200px;
-      }
-
-      /*==========================
-        投手ボードを画面いっぱいに
-      ==========================*/
-      #away-pitcher-board {
-        display: flex;
-        justify-content: center;
-        width: 370px;
-        position: absolute;
-        left: 20px;
-
-      }
-
-      #pitcher-board {
-        display: flex;
-        justify-content: center;
-        width: 360px;
-        position: absolute;
-        left: 5%;
-        transform: translateY(-165px);
-      }
-
-      #pitcher-area>div:last-child .pitcher-header {
-        position: relative;
-        top: -170px;
-      }
-
-      .away-pitcher-role {
-        width: 30px;
-        height: 44px;
-        font-size: 16.5px;
-      }
-
-      .away-pitcher-player {
-        width: 30px;
-        height: 110px;
-        font-size: 16.5px;
-      }
-
-      .pitcher-role {
-        width: 30px;
-        height: 44px;
-        font-size: 16.5px;
-      }
-
-      .pitcher-player {
-        width: 30px;
-        height: 110px;
-        font-size: 16.5px;
-      }
-
-      .away-pitcher-role,
-      .away-pitcher-player,
-      .pitcher-role,
-      .pitcher-player {
-        position: relative;
-        left: 22px;
-      }
-
-
+    @media screen and (max-width:767px) and (orientation: portrait) {
       /* ---------- ボタン ---------- */
 
       #toolbar {
@@ -1885,25 +1546,254 @@
       }
 
     }
+    /* ===== 共通：守備位置の比較・現在登板投手 ===== */
+    .container { position: relative; width: 100%; }
+    .field-stage {
+      position: relative; width: 100%; min-height: 290px;
+      display: flex; align-items: center; justify-content: center;
+      background: #222; isolation: isolate;
+    }
+    .field-stage .field-image { display: block; width: 100%; height: auto; flex: 0 0 auto; }
+    #field-guide { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+    .field-stage .position-label {
+      box-sizing: border-box; position: absolute; z-index: 2;
+      width: min(26%, 156px); height: 65px; padding: 0;
+      display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start;
+      border: 1px solid #888; background: #000; color: white;
+      transform: translate(-50%, -50%); margin: 0; cursor: pointer;
+      letter-spacing: 0; font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+      text-align: center; white-space: normal; overflow: hidden;
+      -webkit-appearance: none; appearance: none; border-radius: 0;
+    }
+    .field-pos-title { font: bold 10px/14px sans-serif; height: 14px; flex: 0 0 14px; background: #333; }
+    .field-name {
+      box-sizing: border-box; min-width: 0; width: 100%; height: 24px; flex: 0 0 24px;
+      border-left: 3px solid var(--side-color, #aaa); padding: 0 2px;
+      border-top: 1px solid #555; font-size: 14px; line-height: 11px; font-weight: bold;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .field-name-text {
+      max-width: 100%; max-height: 22px; overflow: hidden;
+      overflow-wrap: anywhere; word-break: break-word; white-space: normal;
+      display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+    }
+    .field-name[hidden] { display: none; }
+    .field-stage:not([data-mode="both"]) .position-label { height: 41px; }
+    .field-stage .position-label.flip-name { animation: fieldFlip .45s ease; }
+    @keyframes fieldFlip {
+      0%,100% { transform: translate(-50%,-50%) rotateY(0deg); }
+      50% { transform: translate(-50%,-50%) rotateY(80deg); }
+    }
+    @media (prefers-reduced-motion: reduce) { .field-stage .position-label.flip-name { animation: none; } }
+    #field-controls {
+      display: flex; justify-content: center; align-items: center; flex-wrap: wrap;
+      gap: 6px; padding: 7px 8px; box-sizing: border-box; color: white;
+      background: #222;
+    }
+    #field-controls button {
+      color: #fff; background: #222; border: 2px solid #555;
+      font: bold 13px sans-serif; padding: 5px 10px; border-radius: 5px; cursor: pointer;
+    }
+    #field-controls button.active { background: #009933; border-color: #aaa; }
+    #field-legend { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; font-size: 12px; color: #eee; padding: 0 8px 6px; }
+    #field-legend span { border-left: 4px solid var(--side-color,#aaa); padding-left: 5px; }
+    #field-detail { box-sizing: border-box; margin: 0 8px 8px; padding: 7px 10px; border: 1px solid #666; background: #000; color: white; overflow-wrap: anywhere; font-size: 13px; white-space: pre-line; }
+    #field-detail[hidden] { display: none; }
+    .pitcher-pick {
+      appearance: none; -webkit-appearance: none; box-sizing: border-box;
+      display: block; position: relative; width: 20px; height: 20px; max-width: 100%;
+      margin: 7px auto 0; border: 1px solid #777; border-radius: 0;
+      background: #000; color: white; cursor: pointer;
+    }
+    .pitcher-pick:checked { background: #009933; border-color: #aaa; }
+    .pitcher-pick:checked::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; font: bold 16px/1 sans-serif; }
+    .pitcher-pick:disabled { opacity: .42; cursor: default; }
+    .pitcher-pick:focus-visible, .position-label:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+    .current-pitcher {
+      box-sizing: border-box; text-align: center; border: 1px solid #666;
+      background: #000; color: white; padding: 7px; margin: 12px auto 0;
+      width: 100%; font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+    }
+    .current-pitcher span { display: block; font-size: 13px; color: #ccc; }
+    .current-pitcher strong { display: block; font-size: 18px; line-height: 1.4; overflow-wrap: anywhere; }
+    #away-pitcher-board, #pitcher-board { min-width: 0; }
+    .pitcher-column,.away-pitcher-column { min-width: 0; }
+
+    /* ===== スマートフォン縦：外枠の幅を共通化 ===== */
+    @media screen and (max-width: 767px) and (orientation: portrait) {
+      .input-area { box-sizing: border-box; width: 100%; height: auto; padding: 10px 8px 0; gap: 0; }
+      #old-koshien-board { display: flex; flex-direction: column; width: 100%; gap: 14px; margin: 0; }
+      #top-area { order: 1; width: 100%; margin: 0; }
+      #home-team-area { order: 2; }
+      #away-team-area { order: 3; }
+      #away-team-area, #home-team-area, #tower-main {
+        box-sizing: border-box; width: 100%; max-width: none; min-width: 0; height: auto; min-height: 0;
+        margin: 0; padding: 10px 6px; left: 0;
+      }
+      #center-tower { width: 100%; }
+      #tower-top { box-sizing: border-box; width: 150px; max-width: 150px; height: 100px; padding: 0; margin: 0 auto; left: 0; }
+      .flag-area { position: absolute; inset: 0; width: auto; display:flex; align-items:center; justify-content:center; gap:0; }
+      #analog-clock { width: 90px; height: 90px; margin: 0 auto; top:0; left:0; right:0; }
+      #away-flag, #home-flag {
+        box-sizing: border-box; width: 42px; height: 28px;
+        position: absolute; top: auto; bottom: 12px; font-size: 14px;
+      }
+      #away-flag { left: -54px; }
+      #home-flag { right: -54px; }
+      .team-flag::before { top: -1px; height: 40px; }
+      #score-board { min-width: 0; width:100%; }
+      #score-board table { width: 100%; table-layout: fixed; margin: 0 auto; }
+      #score-board th, #score-board td { box-sizing: border-box; width: auto; height: 24px; padding: 0; }
+      #score-board input { box-sizing: border-box; width: 100%; font-size: 11px; min-width: 0; padding: 0; border-radius: 0; }
+      #away-name,#home-name { font-size: 11px; }
+      #away-order-board,#koshien-board {
+        display: grid; grid-template-columns: repeat(9,minmax(0,34px)); gap: 4px;
+        box-sizing: border-box; width: 100%; padding: 0; margin: 0 auto;
+        justify-content: center; overflow: visible;
+      }
+      .away-column,.board-column { width: 100%; min-width: 0; }
+      .away-player,.board-player,.away-pos,.board-pos { box-sizing: border-box; width: 100%; min-width: 0; }
+      .away-player,.board-player { height: 110px; font-size: 16.5px; }
+      .away-pos,.board-pos { height: 34px; font-size: 16.5px; }
+      .away-order,.board-order { font-size: 16.5px; }
+      #away-team-area { gap: 22px; }
+      #pitcher-area {
+        box-sizing: border-box; width: calc(100% - 16px); margin: 14px 8px 0;
+        padding: 10px 6px; height: auto; display: flex; flex-direction: column;
+        gap: 25px; align-items: stretch; position: static; top: auto;
+      }
+      #pitcher-area>div { width: 100%; min-width: 0; }
+      .pitcher-header { box-sizing: border-box; width: min(100%,216px); height: auto; margin: 0 auto 10px; }
+      #pitcher-area>div:last-child .pitcher-header { position: static; top: auto; }
+      #away-pitcher-board,#pitcher-board {
+        display: grid; grid-template-columns: repeat(10,minmax(0,30px));
+        gap: 3px; justify-content: center; box-sizing: border-box; width: 100%; min-width: 0;
+        position: static; left: auto; transform: none; overflow: visible;
+      }
+      .away-pitcher-column,.pitcher-column { width: 100%; min-width: 0; }
+      .away-pitcher-role,.pitcher-role,.away-pitcher-player,.pitcher-player {
+        box-sizing: border-box; width: 100%; min-width:0; position: static; left: auto;
+        font-size: 16.5px;
+      }
+      .away-pitcher-role,.pitcher-role { height: 60px; }
+      .away-pitcher-player,.pitcher-player { height: 110px; margin: 7px auto 0; }
+      #toolbar { position: static; top: auto; width: 100%; }
+    }
+
+    /* ===== スマートフォン横：旗竿の根元＝左右の上端、下端も共通 ===== */
+    @media screen and (orientation: landscape) and (max-height: 600px) and (max-width: 1199px) {
+      .container,.field-image { width:100%; max-width:100%; margin:0; }
+      .input-area { box-sizing:border-box; width:100%; height:auto; padding: 8px; margin:0; gap:0; }
+      #old-koshien-board {
+        display:grid; grid-template-columns:minmax(0,42fr) minmax(0,25fr) minmax(0,33fr);
+        grid-template-rows:auto 1fr; column-gap:6px; row-gap:0;
+        width:100%; margin:0; align-items:stretch;
+      }
+      #top-area,#center-tower { display:contents; }
+      #tower-top {
+        grid-column:2; grid-row:1; box-sizing:border-box; align-self:end;
+        width: min(64%, 180px); max-width:none; height:98px; padding:0;
+        position:relative; left:0; margin:0 auto; border-bottom:0;
+      }
+      #tower-top .flag-area { position:absolute; inset:0; width:auto; display:flex; justify-content:center; align-items:center; gap:0; }
+      #analog-clock { width:90px; height:90px; margin:0 auto; left:0; right:0; top:0; }
+      #tower-top .team-flag {
+        box-sizing:border-box; position:absolute; width:clamp(24px,3.5vw,36px); height:24px;
+        top:auto; bottom:16px; font-size:12px;
+      }
+      #tower-top #away-flag { left: auto; right:calc(100% + 2px); }
+      #tower-top #home-flag { right:auto; left:calc(100% + 2px); }
+      #tower-top .team-flag::before { top:-1px; height:40px; }
+      #away-team-area,#tower-main,#home-team-area {
+        grid-row:2; box-sizing:border-box; margin:0; min-width:0; width:100%; max-width:none;
+        height:auto; min-height:0; left:0; padding:8px 4px; align-self:stretch;
+      }
+      #away-team-area { grid-column:1; gap:14px; }
+      #tower-main { grid-column:2; }
+      #home-team-area { grid-column:3; }
+      #away-team-area .team-header { margin-bottom:0; gap:4px; flex-wrap:wrap; }
+      .team-side { width:auto; font-size:12px; }
+      .team-display { min-width:0; font-size:clamp(14px,2.2vw,20px); }
+      #away-order-board,#koshien-board {
+        display:grid; grid-template-columns:repeat(9,minmax(0,40px)); gap:2px;
+        box-sizing:border-box; width:100%; margin:0 auto; padding:0; min-width:0;
+        justify-content:center; transform:none; overflow:visible;
+      }
+      .away-column,.board-column { width:100%; min-width:0; }
+      .away-player,.board-player,.away-pos,.board-pos { box-sizing:border-box; width:100%; min-width:0; }
+      .away-player,.board-player { height:110px; font-size:clamp(12px,1.85vw,16.5px); }
+      .away-pos,.board-pos { height:34px; margin-top:7px; font-size:clamp(12px,1.85vw,16.5px); }
+      .away-order,.board-order { font-size:clamp(12px,1.85vw,16.5px); }
+      #sbo-display,#sbo-buttons,#umpire-area { transform:none; }
+      #sbo-display { gap:8px; }
+      #sbo-buttons { gap:3px; flex-wrap:wrap; }
+      #sbo-buttons button { padding:2px 5px; }
+      #umpire-area { display:grid; grid-template-columns: repeat(4,minmax(0,40px)); gap:3px; }
+      #umpire-area select { box-sizing:border-box; width:100%; min-width:0; height:120px; font-size:clamp(12px,1.8vw,16px); }
+      .umpire-col { min-width:0; }
+      #score-board { width:100%; min-width:0; }
+      #score-board table { table-layout:fixed; width:100%; margin:0; font-size:clamp(9px,1.5vw,12px); }
+      #score-board th,#score-board td { box-sizing:border-box; width:auto; height:26px; padding:0; }
+      #score-board input { box-sizing:border-box; width:100%; min-width:0; padding:0; font-size:clamp(9px,1.5vw,12px); border-radius:0; }
+      #away-name,#home-name { font-size:clamp(9px,1.5vw,14px); overflow-wrap:anywhere; }
+      #pitcher-area {
+        display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:start;
+        box-sizing:border-box; width:100%; margin:12px 0 0; padding:10px 8px; height:auto; position:static; top:auto;
+      }
+      #pitcher-area>div { width:100%; min-width:0; }
+      .pitcher-header { width:auto; height:auto; }
+      #pitcher-area>div:last-child .pitcher-header { position:static; top:auto; }
+      #away-pitcher-board,#pitcher-board {
+        display:grid; grid-template-columns:repeat(10,minmax(0,36px)); gap:3px;
+        width:100%; min-width:0; justify-content:center; position:static; left:auto; transform:none; overflow:visible;
+      }
+      .away-pitcher-column,.pitcher-column { width:100%; min-width:0; }
+      .away-pitcher-role,.pitcher-role,.away-pitcher-player,.pitcher-player {
+        box-sizing:border-box; width:100%; min-width:0; position:static; left:auto; font-size:clamp(12px,1.8vw,16.5px);
+      }
+      .away-pitcher-role,.pitcher-role { height:60px; }
+      .away-pitcher-player,.pitcher-player { height:110px; margin:6px auto 0; }
+      #toolbar { width:100%; box-sizing:border-box; position:static; top:auto; margin:16px 0; flex-wrap:wrap; }
+      .toolbar-row { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; }
+      #load-target { width:100%; box-sizing:border-box; margin-bottom:12px; }
+    }
+    @media screen and (orientation:portrait) and (max-width:360px) {
+      #away-order-board,#koshien-board { gap:2px; }
+      #away-pitcher-board,#pitcher-board { gap:2px; }
+      .team-display { min-width:0; font-size:20px; }
+    }
+
   </style>
 </head>
 
 <body>
 
   <div class="container">
-    <img src="stadium.jpg" alt="野球場" class="field-image" />
-
-    <!-- 守備位置の上に選手名が反映される -->
-    <div id="position-P" class="position-label" style="top: 71%; left: 50%;">P</div>
-    <div id="position-C" class="position-label" style="top: 92%; left: 50%;">C</div>
-    <div id="position-1B" class="position-label" style="top: 73%; left: 78%;">1B</div>
-    <div id="position-2B" class="position-label" style="top: 64%; left: 64%;">2B</div>
-    <div id="position-3B" class="position-label" style="top: 73%; left: 22%;">3B</div>
-    <div id="position-SS" class="position-label" style="top: 64%; left: 36%;">SS</div>
-    <div id="position-LF" class="position-label" style="top: 57%; left: 16%;">LF</div>
-    <div id="position-CF" class="position-label" style="top: 53%; left: 50%;">CF</div>
-    <div id="position-RF" class="position-label" style="top: 57%; left: 84%;">RF</div>
-    <div id="position-DH" class="position-label" style="top: 88%; left: 15%;">DH</div>
+    <div class="field-stage" id="field-stage" data-mode="both">
+      <img src="stadium.jpg" alt="野球場" class="field-image" />
+      <svg id="field-guide" aria-hidden="true"></svg>
+      <button type="button" id="position-P" class="position-label" style="top: 71%; left: 50%;">P</button>
+      <button type="button" id="position-C" class="position-label" style="top: 92%; left: 50%;">C</button>
+      <button type="button" id="position-1B" class="position-label" style="top: 73%; left: 78%;">1B</button>
+      <button type="button" id="position-2B" class="position-label" style="top: 64%; left: 64%;">2B</button>
+      <button type="button" id="position-3B" class="position-label" style="top: 73%; left: 22%;">3B</button>
+      <button type="button" id="position-SS" class="position-label" style="top: 64%; left: 36%;">SS</button>
+      <button type="button" id="position-LF" class="position-label" style="top: 57%; left: 16%;">LF</button>
+      <button type="button" id="position-CF" class="position-label" style="top: 53%; left: 50%;">CF</button>
+      <button type="button" id="position-RF" class="position-label" style="top: 57%; left: 84%;">RF</button>
+      <button type="button" id="position-DH" class="position-label" style="top: 88%; left: 15%;">DH</button>
+    </div>
+    <div id="field-controls" role="group" aria-label="守備位置の表示切替">
+      <button type="button" data-mode="away" aria-pressed="false">VISITOR</button>
+      <button type="button" data-mode="home" aria-pressed="false">HOME</button>
+      <button type="button" data-mode="both" class="active" aria-pressed="true">両チーム</button>
+    </div>
+    <div id="field-legend">
+      <span id="legend-away" style="--side-color:var(--away-color)">VISITOR</span>
+      <span id="legend-home" style="--side-color:var(--home-color)">HOME</span>
+    </div>
+    <div id="field-detail" hidden aria-live="polite"></div>
   </div>
 
   <div class="input-area">
@@ -1975,8 +1865,8 @@
           <div id="tower-top">
             　　<div class="flag-area">
 
-              <div id="away-flag" class="team-flag">
-                T
+              <div id="away-flag" class="team-flag giants">
+                YG
               </div>
 
               <div id="analog-clock">
@@ -2007,8 +1897,8 @@
 
               </div>
 
-              <div id="home-flag" class="team-flag">
-                G
+              <div id="home-flag" class="team-flag tigers">
+                HT
               </div>
 
             </div>
@@ -2120,7 +2010,7 @@
 
             <tr>
 
-              <td id="away-name">G</td>
+              <td id="away-name">YG</td>
 
               <td><input class="score away inning-score"></td>
               <td><input class="score away inning-score"></td>
@@ -2139,7 +2029,7 @@
 
             <tr>
 
-              <td id="home-name">T</td>
+              <td id="home-name">HT</td>
 
               <td><input class="score home inning-score"></td>
               <td><input class="score home inning-score"></td>
@@ -2166,20 +2056,26 @@
 
   </div>
 
-  </div>
-
   <div id="pitcher-area">
     <div>
       <div class="pitcher-header">
         VISITOR PITCHER
       </div>
       <div id="away-pitcher-board"></div>
+      <div class="current-pitcher" role="status">
+        <span>現在の登板投手</span>
+        <strong id="current-pitcher-away">未選択</strong>
+      </div>
     </div>
     <div>
       <div class="pitcher-header">
         HOME PITCHER
       </div>
       <div id="pitcher-board"></div>
+      <div class="current-pitcher" role="status">
+        <span>現在の登板投手</span>
+        <strong id="current-pitcher-home">未選択</strong>
+      </div>
     </div>
   </div>
 
@@ -2255,6 +2151,234 @@
   </div>
 
   <script>
+    /* ===== 両球団の守備位置・登板投手（保存済みオーダーと互換） ===== */
+    const fieldRows = [
+      ["LF", "CF", "RF"], ["SS", "2B"], ["3B", "P", "1B"], ["DH", "C"]
+    ];
+    const fieldAnchors = {
+      P:[50,71], C:[50,92], "1B":[78,73], "2B":[64,64], "3B":[22,73],
+      SS:[36,64], LF:[16,57], CF:[50,53], RF:[84,57], DH:[15,88]
+    };
+    const pitcherRoles = ["先発","二番手","三番手","四番手","五番手","六番手","中継一","中継二","中継三","抑え"];
+    const activePitcherSlot = {home:0, away:0};
+    const teamColors = {
+      T:"#ffd400", G:"#f58220", D:"#1779cc", C:"#e52a48", DB:"#0099ff", S:"#00a651",
+      H:"#f7d000", F:"#4fb6e8", M:"#ddd", E:"#a83259", B:"#c9a227", L:"#008f5a"
+    };
+    let fieldMode = "both";
+    let fieldDetailPos = "";
+    let fieldReady = false;
+    let fieldLayoutFrame = 0;
+
+    function getPitcherSelects(side) {
+      return Array.from(document.querySelectorAll(side === "home" ?
+        "#pitcher-board .pitcher-player" : "#away-pitcher-board .away-pitcher-player"));
+    }
+
+    function getPlayerValue(select) {
+      const name = select?.value || "";
+      return name.startsWith("__") ? "" : name;
+    }
+
+    function updatePitcherSelection(side) {
+      const selects = getPitcherSelects(side);
+      let slot = activePitcherSlot[side];
+      if (!Number.isInteger(slot) || !getPlayerValue(selects[slot])) {
+        slot = getPlayerValue(selects[0]) ? 0 : null;
+        activePitcherSlot[side] = slot;
+      }
+      selects.forEach((select, idx) => {
+        const radio = select.parentElement.querySelector(".pitcher-pick");
+        if (radio) {
+          radio.disabled = !getPlayerValue(select);
+          radio.checked = slot === idx && !radio.disabled;
+        }
+      });
+      const status = document.getElementById("current-pitcher-" + side);
+      const name = slot === null ? "" : getPlayerValue(selects[slot]);
+      if (status) status.textContent = name ? pitcherRoles[slot] + "　" + name : "未選択";
+      return name;
+    }
+
+    function getFieldRoster(side) {
+      const players = {};
+      document.querySelectorAll(side === "home" ? ".board-column" : ".away-column").forEach(col => {
+        const name = getPlayerValue(col.querySelector(side === "home" ? ".board-player" : ".away-player"));
+        const pos = col.querySelector(side === "home" ? ".board-pos" : ".away-pos")?.value;
+        if (name && pos) players[pos] = name;
+      });
+      // DH制では登板投手を優先。投手軍未登録時は旧来の打順「投」に対応。
+      const pitcher = updatePitcherSelection(side);
+      if (pitcher) players.P = pitcher;
+      return players;
+    }
+
+    function fitFieldName(row, name) {
+      const span = row.querySelector(".field-name-text");
+      if (!span) return;
+      const text = name || "—";
+      if (span.textContent !== text) span.textContent = text;
+      const width = Math.max(1, row.clientWidth - 8);
+      // 1行を優先。長い選手名は最大2行、10px未満にはしない。
+      const count = Array.from(text).reduce((sum,ch) => sum + (/^[\x00-\x7F]$/.test(ch) ? .58 : 1),0);
+      const size = Math.max(10, Math.min(14, Math.floor(width / Math.max(1,count))));
+      row.style.fontSize = size + "px";
+      row.style.lineHeight = (size >= 13 ? 11 : 11) + "px";
+      span.style.lineHeight = size >= 13 ? "14px" : "11px";
+      // 14pxでは1行が基本。長い場合は10pxで2行＋タップで完全表示。
+      if (count * size > width) { row.style.fontSize = "10px"; span.style.lineHeight = "11px"; }
+    }
+
+    function renderFieldDetail() {
+      const detail = document.getElementById("field-detail");
+      if (!detail) return;
+      detail.hidden = !fieldDetailPos;
+      if (!fieldDetailPos) return;
+      const label = document.getElementById("position-" + fieldDetailPos);
+      if (!label) return;
+      const lines = [fieldDetailPos];
+      if (fieldMode !== "home") lines.push("VISITOR　" + (label.dataset.away || "未登録"));
+      if (fieldMode !== "away") lines.push("HOME　" + (label.dataset.home || "未登録"));
+      detail.textContent = lines.join("\n");
+    }
+
+    function renderField(animate = true) {
+      const home = getFieldRoster("home"), away = getFieldRoster("away");
+      if (!fieldReady) return;
+      const stage = document.getElementById("field-stage");
+      stage.dataset.mode = fieldMode;
+      const homeTeam = document.getElementById("home-team").value;
+      const awayTeam = document.getElementById("away-team").value;
+      stage.style.setProperty("--home-color", teamColors[homeTeam] || "#aaa");
+      stage.style.setProperty("--away-color", teamColors[awayTeam] || "#aaa");
+      const legend = document.getElementById("field-legend");
+      legend.style.setProperty("--home-color",teamColors[homeTeam] || "#aaa");
+      legend.style.setProperty("--away-color",teamColors[awayTeam] || "#aaa");
+      document.getElementById("legend-home").textContent = "HOME　" + (teamNames[homeTeam] || homeTeam);
+      document.getElementById("legend-away").textContent = "VISITOR　" + (teamNames[awayTeam] || awayTeam);
+      document.getElementById("legend-home").hidden = fieldMode === "away";
+      document.getElementById("legend-away").hidden = fieldMode === "home";
+      Object.keys(fieldAnchors).forEach(pos => {
+        const label = document.getElementById("position-" + pos);
+        const nextHome = home[pos] || "", nextAway = away[pos] || "";
+        const changed = (fieldMode !== "away" && label.dataset.home !== nextHome) ||
+          (fieldMode !== "home" && label.dataset.away !== nextAway);
+        label.dataset.home = nextHome; label.dataset.away = nextAway;
+        const homeRow = label.querySelector(".field-home"), awayRow = label.querySelector(".field-away");
+        homeRow.hidden = fieldMode === "away"; awayRow.hidden = fieldMode === "home";
+        fitFieldName(homeRow,nextHome); fitFieldName(awayRow,nextAway);
+        const description = [pos];
+        if (fieldMode !== "home") description.push("VISITOR " + (nextAway || "未登録"));
+        if (fieldMode !== "away") description.push("HOME " + (nextHome || "未登録"));
+        label.title = description.join(" / ");
+        label.setAttribute("aria-label",label.title + "（タップで詳細表示）");
+        if (changed && animate) {
+          label.classList.remove("flip-name"); void label.offsetWidth; label.classList.add("flip-name");
+        }
+      });
+      renderFieldDetail();
+      scheduleFieldLayout();
+    }
+
+    function scheduleFieldLayout() {
+      if (!fieldReady) return;
+      cancelAnimationFrame(fieldLayoutFrame);
+      fieldLayoutFrame = requestAnimationFrame(layoutFieldLabels);
+    }
+
+    function layoutFieldLabels() {
+      const stage = document.getElementById("field-stage");
+      const image = stage.querySelector(".field-image");
+      const guide = document.getElementById("field-guide");
+      const rect = stage.getBoundingClientRect(), ir = image.getBoundingClientRect();
+      const w = rect.width, h = rect.height;
+      if (!w || !h) return;
+      const imageValid = image.complete && image.naturalWidth > 0 && ir.height > 0;
+      const imageH = imageValid ? ir.height : h;
+      const imageY = imageValid ? ir.top - rect.top : 0;
+      const imageW = imageValid ? ir.width : w;
+      const imageX = imageValid ? ir.left - rect.left : 0;
+      const first = document.getElementById("position-P");
+      const height = first.offsetHeight, gap = 5, margin = 4;
+      const maxCenter = h - height/2 - margin;
+      const minCenter = height/2 + margin;
+      const centers = fieldRows.map(row => imageY + imageH * row.reduce((sum,p)=>sum+fieldAnchors[p][1],0)/row.length/100);
+      // 下から前方へ圧縮し、4つの行の外枠が絶対に重ならないようにする。
+      centers[3] = Math.min(maxCenter, Math.max(minCenter + 3*(height+gap),centers[3]));
+      for (let i=2;i>=0;i--) centers[i] = Math.min(centers[i],centers[i+1]-height-gap);
+      for (let i=0;i<4;i++) centers[i] = Math.max(centers[i],i===0?minCenter:centers[i-1]+height+gap);
+      guide.setAttribute("viewBox","0 0 "+w+" "+h);
+      guide.replaceChildren();
+      fieldRows.forEach((row,i) => {
+        const items = row.map(pos => {
+          const label = document.getElementById("position-"+pos);
+          return {pos,label,width:label.offsetWidth,x:imageX+imageW*fieldAnchors[pos][0]/100};
+        });
+        items.forEach((item,j) => {
+          const min = j===0 ? margin+item.width/2 : items[j-1].x+items[j-1].width/2+gap+item.width/2;
+          item.x=Math.max(min,item.x);
+        });
+        const last=items[items.length-1]; last.x=Math.min(last.x,w-margin-last.width/2);
+        for(let j=items.length-2;j>=0;j--) {
+          const next=items[j+1], item=items[j];item.x=Math.min(item.x,next.x-next.width/2-gap-item.width/2);
+        }
+        items.forEach(({pos,label,x}) => {
+          const y=centers[i];
+          label.style.left=x+"px";label.style.top=y+"px";
+          const anchorX=imageX+imageW*fieldAnchors[pos][0]/100,anchorY=imageY+imageH*fieldAnchors[pos][1]/100;
+          // 位置が大きく離れる場合のみ、本来の守備位置へ短い引き出し線。
+          if(imageValid && (Math.abs(x-anchorX)>label.offsetWidth/2 || Math.abs(y-anchorY)>height/2)) {
+            const line=document.createElementNS("http://www.w3.org/2000/svg","line");
+            line.setAttribute("x1",anchorX);line.setAttribute("y1",anchorY);line.setAttribute("x2",x);line.setAttribute("y2",y);
+            line.setAttribute("stroke","#fff");line.setAttribute("stroke-opacity",".65");line.setAttribute("stroke-width","1");
+            guide.appendChild(line);
+          }
+          fitFieldName(label.querySelector(".field-away"),label.dataset.away||"");
+          fitFieldName(label.querySelector(".field-home"),label.dataset.home||"");
+        });
+      });
+    }
+
+    function setFieldMode(mode) {
+      fieldMode = ["home","away","both"].includes(mode) ? mode : "both";
+      if (fieldMode !== "both") loadTarget = fieldMode;
+      document.querySelectorAll("#field-controls button[data-mode]").forEach(btn => {
+        const active = btn.dataset.mode === fieldMode;
+        btn.classList.toggle("active",active);btn.setAttribute("aria-pressed",String(active));
+      });
+      document.getElementById("load-home").classList.toggle("active",fieldMode==="home");
+      document.getElementById("load-away").classList.toggle("active",fieldMode==="away");
+      renderField(false);
+    }
+
+    function initFieldUI() {
+      Object.keys(fieldAnchors).forEach(pos=>{
+        const label=document.getElementById("position-"+pos);
+        label.innerHTML = '<span class="field-pos-title">'+pos+'</span><span class="field-name field-away" style="--side-color:var(--away-color)"><span class="field-name-text">—</span></span><span class="field-name field-home" style="--side-color:var(--home-color)"><span class="field-name-text">—</span></span>';
+        label.addEventListener("click",()=>{fieldDetailPos=fieldDetailPos===pos?"":pos;renderFieldDetail();});
+      });
+      ["away","home"].forEach(side=>{
+        getPitcherSelects(side).forEach((select,idx)=>{
+          const radio=document.createElement("input");
+          radio.type="radio";radio.className="pitcher-pick";radio.name="active-pitcher-"+side;radio.value=idx;
+          radio.setAttribute("aria-label",(side==="home"?"HOME ":"VISITOR ")+pitcherRoles[idx]+"を登板投手に選択");
+          radio.addEventListener("change",()=>{if(radio.checked&&!radio.disabled){activePitcherSlot[side]=idx;renderField();}});
+          select.parentElement.appendChild(radio);
+        });
+      });
+      document.querySelectorAll("#field-controls button[data-mode]").forEach(btn=>btn.addEventListener("click",()=>setFieldMode(btn.dataset.mode)));
+      document.addEventListener("change",event=>{
+        if(event.target.matches(".board-player,.board-pos,.away-player,.away-pos,.pitcher-player,.away-pitcher-player")) renderField();
+      });
+      fieldReady=true;
+      const stage=document.getElementById("field-stage"), image=stage.querySelector(".field-image");
+      image.addEventListener("load",scheduleFieldLayout);
+      window.addEventListener("resize",scheduleFieldLayout);
+      if(typeof ResizeObserver!=="undefined") new ResizeObserver(scheduleFieldLayout).observe(stage);
+      window.addEventListener("pageshow",()=>{updateFlags();renderField(false);});
+      setFieldMode("both");
+    }
+
     // 打順×守備位置エリアの描画
 
 
@@ -2314,122 +2438,15 @@
         board.appendChild(col);
       }
 
-      /* ここから追加 */
-      document
-        .querySelectorAll(".board-player,.board-pos")
-        .forEach(sel => {
-
-          sel.addEventListener(
-            "change",
-            updateBoardToField
-          );
-
-        });
-      /* ここまで追加 */
     }
 
-    function updateBoardToField(target = loadTarget) {
-
-      document
-        .querySelectorAll(".position-label")
-        .forEach(label => {
-
-          const map = {
-            "position-P": "P",
-            "position-C": "C",
-            "position-1B": "1B",
-            "position-2B": "2B",
-            "position-3B": "3B",
-            "position-SS": "SS",
-            "position-LF": "LF",
-            "position-CF": "CF",
-            "position-RF": "RF",
-            "position-DH": "DH"
-          };
-
-          label.textContent =
-            map[label.id];
-
-        });
-
-      document
-        .querySelectorAll(
-          target === "home"
-            ? ".board-column"
-            : ".away-column"
-        )
-        .forEach(col => {
-
-          const pos =
-            col.querySelector(
-              target === "home"
-                ? ".board-pos"
-                : ".away-pos"
-            ).value;
-
-          const name =
-            col.querySelector(
-              target === "home"
-                ? ".board-player"
-                : ".away-player"
-            ).value;
-
-          if (pos && name) {
-
-            const label =
-              document.getElementById(
-                "position-" + pos
-              );
-
-            if (label) {
-
-              label.classList.remove(
-                "flip-name"
-              );
-
-              void label.offsetWidth;
-
-              label.classList.add(
-                "flip-name"
-              );
-
-              label.textContent =
-                name;
-            }
-          }
-
-        });
-
-    }
-
-    // 守備位置ごとに選手を反映
-    document.querySelectorAll(".position-select").forEach((posSel, idx) => {
-      const playerSel = document.querySelectorAll(".player-select")[idx];
-
-      function updatePositionLabel() {
-        const pos = posSel.value;
-        const name = playerSel.value;
-        if (pos && name) {
-          const label = document.getElementById("position-" + pos);
-          if (label) {
-            label.classList.remove("flip-name");
-            void label.offsetWidth;
-            label.classList.add("flip-name");
-            label.textContent = name;
-          }
-        }
+    function updateBoardToField(target) {
+      if (typeof target === "string" && ["home","away","both"].includes(target)) {
+        setFieldMode(target);
+      } else {
+        renderField();
       }
-
-      posSel.addEventListener("change", () => {
-        updatePositionLabel();
-        updateKoshienPreview();
-      });
-
-      playerSel.addEventListener("change", () => {
-        updatePositionLabel();
-        updateKoshienPreview();
-      });
-    });
+    }
 
     // 以下のコードは既存のコードの下に追加
 
@@ -2533,7 +2550,8 @@
 
           batters,
 
-          pitchers
+          pitchers,
+          activePitcherSlot: activePitcherSlot[saveTarget]
 
         },
 
@@ -2599,6 +2617,11 @@
         localStorage.getItem(key)
       );
 
+      if (!data) {
+        alert("保存されたデータが見つかりません。");
+        return;
+      }
+
       if (data.customPlayers) {
 
         Object.keys(customPlayers).forEach(team => {
@@ -2613,10 +2636,6 @@
 
       }
       
-      if (!data) {
-        alert("保存されたデータが見つかりません。");
-        return;
-      }
 
       if (saveTarget === "home") {
 
@@ -2671,11 +2690,6 @@
           ? ".board-pos"
           : ".away-pos";
 
-      const positionPrefix =
-        isHome
-          ? "position-"
-          : "away-position-";
-
       data.teamData.batters.forEach((batter, idx) => {
 
         if (!boardCols[idx]) return;
@@ -2687,25 +2701,6 @@
         boardCols[idx]
           .querySelector(posClass)
           .value = batter.pos;
-
-        if (batter.pos && batter.name) {
-
-          const label =
-            document.getElementById(
-              positionPrefix + batter.pos
-            );
-
-          if (label) {
-
-            label.classList.remove("flip-name");
-            void label.offsetWidth;
-            label.classList.add("flip-name");
-
-            label.textContent = batter.name;
-
-          }
-
-        }
 
       });
 
@@ -2743,6 +2738,9 @@
         });
 
       }
+
+      activePitcherSlot[saveTarget] = Number.isInteger(data.teamData.activePitcherSlot)
+        ? data.teamData.activePitcherSlot : 0;
 
       if (data.umpires) {
 
@@ -2839,9 +2837,8 @@
 
       updateRunTotal();
 
-      updateBoardToField(saveTarget);
-
       updateFlags();
+      renderField();
 
       applySelectFixed();
 
@@ -2860,10 +2857,9 @@
       document.querySelectorAll(".away-player").forEach(sel => sel.value = "");
       document.querySelectorAll(".away-pos").forEach(sel => sel.value = "");
 
-      // 守備位置ラベルを初期化
-      document.querySelectorAll(".position-label").forEach(label => {
-        label.textContent = label.id.replace("position-", "");
-      });
+      activePitcherSlot.home = 0;
+      activePitcherSlot.away = 0;
+      fieldDetailPos = "";
 
       document
         .querySelectorAll(".inning-score")
@@ -2885,7 +2881,10 @@
 
       document.getElementById("away-team").value = "G";
       document.getElementById("home-team").value = "T";
-
+      // 球団表示と選択肢を同じ初期状態に戻す（保存データは変更しない）。
+      loadBatters("away", "G"); loadPitchers("away", "G");
+      loadBatters("home", "T"); loadPitchers("home", "T");
+      applySelectFixed();
       updateFlags();
 
       strikeCount = 0;
@@ -3243,32 +3242,6 @@
 
     updateKoshienPreview();
 
-    document
-      .getElementById("away-team")
-      .addEventListener("change", () => {
-
-        document
-          .getElementById("away-name")
-          .textContent =
-          document
-            .getElementById("away-team")
-            .value;
-
-      });
-
-    document
-      .getElementById("home-team")
-      .addEventListener("change", () => {
-
-        document
-          .getElementById("home-name")
-          .textContent =
-          document
-            .getElementById("home-team")
-            .value;
-
-      });
-
     let currentTeamKey = "T";
 
     let strikeCount = 0;
@@ -3436,27 +3409,8 @@
     let loadTarget = "home";
     let saveTarget = "home";
 
-    document.getElementById("load-home").addEventListener("click", () => {
-
-      loadTarget = "home";
-
-      document.getElementById("load-home").classList.add("active");
-      document.getElementById("load-away").classList.remove("active");
-
-      updateBoardToField("home");
-
-    });
-
-    document.getElementById("load-away").addEventListener("click", () => {
-
-      loadTarget = "away";
-
-      document.getElementById("load-away").classList.add("active");
-      document.getElementById("load-home").classList.remove("active");
-
-      updateBoardToField("away");
-
-    });
+    document.getElementById("load-home").addEventListener("click", () => setFieldMode("home"));
+    document.getElementById("load-away").addEventListener("click", () => setFieldMode("away"));
     /*==============================
     球団データ
     ==============================*/
@@ -4350,7 +4304,7 @@
         ]
       },
 
-      Bs: {
+      B: {
         batters: [
           { name: "中川", pos: "左" },
           { name: "西川", pos: "左" },
@@ -4881,31 +4835,39 @@
         "team-display " + teamClass[home];
     }
 
-    document
-      .getElementById("away-team")
-      .addEventListener(
-        "change",
-        () => {
+    document.getElementById("away-team").addEventListener("change", () => {
+      const team = document.getElementById("away-team").value;
+      if (!teamPlayers[team]) return;
+      selectedTeams.away = team;
+      if (saveTarget === "away") {
+        currentTeamKey = team;
+        selectedTeams.current = team;
+        document.querySelectorAll(".team-load").forEach(btn => btn.classList.toggle("active",btn.dataset.team === team));
+      }
+      activePitcherSlot.away = 0;
+      loadBatters("away",team); loadPitchers("away",team);
+      updateFlags();
+      awayHeader.classList.remove("editing");
+      applySelectFixed();
+      renderField();
+    });
 
-          updateFlags();
-
-          awayHeader.classList.remove("editing");
-
-        }
-      );
-
-    document
-      .getElementById("home-team")
-      .addEventListener(
-        "change",
-        () => {
-
-          updateFlags();
-
-          homeHeader.classList.remove("editing");
-
-        }
-      );
+    document.getElementById("home-team").addEventListener("change", () => {
+      const team = document.getElementById("home-team").value;
+      if (!teamPlayers[team]) return;
+      selectedTeams.home = team;
+      if (saveTarget === "home") {
+        currentTeamKey = team;
+        selectedTeams.current = team;
+        document.querySelectorAll(".team-load").forEach(btn => btn.classList.toggle("active",btn.dataset.team === team));
+      }
+      activePitcherSlot.home = 0;
+      loadBatters("home",team); loadPitchers("home",team);
+      updateFlags();
+      homeHeader.classList.remove("editing");
+      applySelectFixed();
+      renderField();
+    });
 
     updateFlags();
 
@@ -5018,8 +4980,11 @@
 
         updateFlags();
 
+        activePitcherSlot.home = 0;
         loadBatters("home", selectedTeams.home);
         loadPitchers("home", selectedTeams.home);
+        applySelectFixed();
+        renderField();
         document.getElementById("team-select-popup").style.display = "none";
 
       });
@@ -5041,14 +5006,24 @@
 
         updateFlags();
 
+        activePitcherSlot.away = 0;
         loadBatters("away", selectedTeams.away);
 
         loadPitchers("away", selectedTeams.away);
+        applySelectFixed();
+        renderField();
 
         document.getElementById("team-select-popup").style.display = "none";
 
       });
 
+    // 初回表示で両球団の選択肢・旗・スコア名を同期する。
+    loadBatters("home", document.getElementById("home-team").value);
+    loadPitchers("home", document.getElementById("home-team").value);
+    loadBatters("away", document.getElementById("away-team").value);
+    loadPitchers("away", document.getElementById("away-team").value);
+    updateFlags();
+    initFieldUI();
   </script>
 
 </body>
