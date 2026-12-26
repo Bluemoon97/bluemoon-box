@@ -100,6 +100,87 @@ const CocartlyReceipt = (() => {
         select.value = session.storeWasChosen ? (options.some(store => store.id === current) ? current : "") : selectedId;
     }
 
+    const trialText={
+        ja:["日本語の写真を補正","値引き候補を適用","値引きの対象商品と金額をレシートで確認してください。","補正あり","通常"],
+        en:["Enhance Japanese receipts","Apply suggested discount","Check the item and discount against the receipt.","Enhanced","Standard"],
+        fr:["Améliorer les tickets japonais","Appliquer la remise proposée","Vérifiez l’article et la remise sur le ticket.","Corrigé","Standard"],
+        ko:["일본어 영수증 사진 보정","할인 후보 적용","영수증에서 할인 상품과 금액을 확인하세요.","보정","일반"],
+        "zh-CN":["优化日文小票照片","应用建议的优惠","请核对小票上的优惠商品和金额。","已优化","标准"],
+        "zh-TW":["加強日文收據照片","套用建議折扣","請核對收據上的折扣商品和金額。","已加強","標準"]
+    };
+    const trial=()=>trialText[getCocartlyLanguage()]||trialText.ja;
+    function mountTrial(language) {
+        byId("receiptR01")?.remove();
+        const box=element("div");
+        box.id="receiptR01";
+        const wrap=element("label","","receipt-check");
+        const toggle=element("input");
+        toggle.type="checkbox";
+        toggle.id="receiptEnhanced";
+        toggle.checked=true;
+        const mark=element("span","","receipt-check-mark");
+        mark.setAttribute("aria-hidden","true");
+        wrap.append(element("span",trial()[0]+" · R01"),toggle,mark);
+        box.append(wrap);
+        language.after(box);
+        const sync=()=>{box.hidden=language.value!=="ja";};
+        language.onchange=sync;
+        sync();
+    }
+
+    // Only offer a discount for a unique, single, tax-inclusive line.
+    // Never infer a discount from the balance or change stored data here.
+    function inspectReceipt(parsed,text) {
+        const compact=s=>s.normalize("NFKC").replace(/\s/g,"");
+        const lines=text.split("\n").map(compact);
+        const names=parsed.rows.map(r=>compact(r.name||""));
+        const candidates=[];
+        let sum=0, index=0;
+        const first=lines.findIndex(l=>/^内(?:8|10).+¥/.test(l));
+        if(first<0 || !parsed.rows.length || lines.slice(0,first).some(l=>/¥|値引|割引/.test(l)))return;
+        for(let i=first;i<lines.length;i++){
+            const line=lines[i];
+            const total=line.match(/^合計¥?(\d{1,3}(?:,\d{3})+|\d{1,8})$/);
+            if(total){
+                if(index===parsed.rows.length && sum===Number(total[1].replaceAll(",","")) &&
+                    lines.filter(l=>/^合計/.test(l)).length===1)
+                    for(const [row,info] of candidates)row.reviewInfo=info;
+                return;
+            }
+            if(/^買上点数\d+点$/.test(line)){
+                if(parseInt(line.slice(4),10)!==parsed.rows.length)return;
+                continue;
+            }
+            const product=line.match(/^(内(?:8|10).+)¥(\d{1,7})$/);
+            const row=parsed.rows[index];
+            if(!product||!row||names[index]!==product[1]||row.quantity!=="1"||
+                row.receiptPricing?.basis!=="included"||Number(row.receiptPricing.price)!==Number(product[2]))return;
+            const price=Number(product[2]);
+            let weight=0,off=0;
+            // Accept only a repeated copy of the exact rate after a complete unit.
+            // The multiplication check below still has to match the printed price.
+            const next=(lines[i+1]||"").replace(/^(\d{1,5}g[×x](\d{1,6})円\/100g)\2$/i,"$1");
+            const g=next.match(/^(\d{1,5})g[×x](\d{1,6})円\/100g$/i);
+            const rev=next.match(/^100g当り(\d{1,6})円(\d{1,5})g$/);
+            const kg=next.match(/^(\d{1,2})\.(\d{3})kg[×x](\d{1,7})円\/kg$/i);
+            if(g||rev||kg){
+                weight=g?+g[1]:rev?+rev[2]:+kg[1]*1000+Number(kg[2]);
+                const expected=weight*(g?+g[2]:rev?+rev[1]:+kg[3])/(kg?1000:100);
+                if(!weight||!expected||![Math.floor(expected),Math.ceil(expected)].includes(price))return;
+                i++;
+            }
+            const discount=lines[i+1]?.match(/^(半額)?値引-¥(\d{1,7})$/);
+            if(discount){
+                off=+discount[2];
+                if(!off||off>=price||(discount[1]&&Math.abs(price-2*off)>1))return;
+                i++;
+            }
+            if((off||weight)&&names.indexOf(product[1])===names.lastIndexOf(product[1]))
+                candidates.push([row,{weight,price,off}]);
+            sum+=price-off;
+            index++;
+        }
+    }
     function open() {
         if (!permitted()) return;
         clear();
@@ -113,6 +194,7 @@ const CocartlyReceipt = (() => {
         const language = byId("receiptLanguage");
         language.replaceChildren(...Object.keys(models).map((key, index) => option(key, modelNames[index])));
         language.value = Object.hasOwn(models, getCocartlyLanguage()) ? getCocartlyLanguage() : "ja";
+        mountTrial(language);
         byId("receiptDate").value = "";
         byId("receiptStore").value = "";
         populateStores();
@@ -362,19 +444,24 @@ const CocartlyReceipt = (() => {
             if (lang === "jpn" && photoOcr) {
                 const colorImage = await prepareReceiptImage(file, false);
                 if (!isActive()) return;
+                const enhanced = !!byId("receiptEnhanced")?.checked;
                 const ndl = await photoOcr.japanese(colorImage, own.photoAbort.signal, () => {
                     if (isActive()) setScanMode("scanRetry");
-                });
+                }, enhanced);
                 if (!isActive()) return;
                 if (ndl && textInput.value === "") {
                     const text = photoOcr.format(ndl).slice(0, 20000);
                     const parsed = CocartlyReceiptModels.parse(text);
+                    if(enhanced) inspectReceipt(parsed,text);
                     photoOcr.addAlternatives(parsed, ndl.alternatives);
                     if (parsed.rows.some(row => row.name)) {
                         textInput.value = text;
                         own.photoReadout = {text, parsed};
                         showParsed(parsed);
                         setScanMode("scanJapanese");
+                        const mode=byId("receiptScanMode");
+                        if(mode)mode.textContent+=" · R01 "+trial()[enhanced?3:4]+
+                            (enhanced && /値引|値\s*[-¥]|割引|半額/.test(text)?" · "+trial()[2]:"");
                         return;
                     }
                 }
@@ -470,7 +557,7 @@ const CocartlyReceipt = (() => {
         const code = CocartlyReceiptModels.barcode(item.code);
         const barcodeMatches = code ? products.filter(product => product.active !== false &&
             CocartlyReceiptModels.barcode(product.janCode || product.jan) === code) : [];
-        return {printed: item.name || "", name: item.name || "", language: byId("receiptLanguage").value,
+        return {reviewInfo:item.reviewInfo, printed: item.name || "", name: item.name || "", language: byId("receiptLanguage").value,
             quantity: item.quantity ?? "1",
             unitPrice: item.receiptPricing?.price ?? (item.unitPrice || ""),
             taxBasis: item.receiptPricing?.basis || (item.unitPrice ? "included" : ""),
@@ -583,7 +670,7 @@ const CocartlyReceipt = (() => {
             const price = decimal(row, "unitPrice", "0");
             const fields = element("div", "", "receipt-numbers");
             fields.append(field("quantity", quantity), field("baseUnit", price));
-            card.append(field("search", search), select, field("name", name), barcodeDetails, fields, pricingFields(row, quantity, price), check(row, "remember"), check(row, "include"));
+            card.append(field("search", search), select, field("name", name), barcodeDetails, fields, pricingFields(row, quantity, price, name), check(row, "remember"), check(row, "include"));
             return card;
         });
         const notes = (session?.amountNotes || []).map(amount =>
@@ -619,7 +706,7 @@ const CocartlyReceipt = (() => {
         return Number(((subtotal - discount) * (1 + rate / 100) / quantity).toFixed(6));
     }
 
-    function pricingFields(row, quantity, price) {
+    function pricingFields(row, quantity, price, name) {
         const panel = element("div", "", "receipt-pricing");
         const tax = element("select");
         tax.replaceChildren(option("", label("taxUnknown")), option("included", label("taxIncluded")),
@@ -649,6 +736,38 @@ const CocartlyReceipt = (() => {
         tax.addEventListener("change", () => { row.taxBasis = tax.value; update(); });
         discount.addEventListener("change", () => { row.discount = discount.value; update(); });
         for (const input of [quantity, price, rate, fixed, percent]) input.addEventListener("change", update);
+        const info=row.reviewInfo;
+        if(info){
+            const hint=element("p","","receipt-hint");
+            const apply=element("button",trial()[1]+" −¥"+info.off,"receipt-action");
+            apply.type="button";
+            apply.style.whiteSpace="normal";
+            apply.style.overflowWrap="anywhere";
+            function syncOffer(){
+                const same=Number(quantity.value)===1 && Number(price.value)===info.price && tax.value==="included" &&
+                    row.name===row.printed;
+                apply.hidden=!(same && info.off && discount.value==="none");
+                apply.style.display=apply.hidden?"none":"";
+                hint.textContent=same && info.weight ? info.weight+" g · ¥"+
+                    (effectiveUnit(row)===null?"—":Number((effectiveUnit(row)*100/info.weight).toFixed(2)))+" / 100 g":"";
+            }
+            apply.addEventListener("click",()=>{
+                syncOffer();
+                if(apply.hidden)return;
+                row.discount=discount.value="amount";
+                row.discountLine=fixed.value=String(info.off);
+                update();
+                syncOffer();
+            });
+            for(const input of [quantity,price,tax,discount,fixed,percent]){
+                input.addEventListener("input",syncOffer);
+                input.addEventListener("change",syncOffer);
+            }
+            name?.addEventListener("input",syncOffer);
+            syncOffer();
+            panel.append(hint);
+            if(info.off)panel.append(apply);
+        }
         panel.append(field("taxBasis", tax), rateField, field("discount", discount), fixedField, percentField,
             element("p", label("lineDiscountGuide"), "receipt-hint"), result);
         update();

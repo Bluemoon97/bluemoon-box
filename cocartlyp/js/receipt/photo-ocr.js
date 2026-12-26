@@ -1,7 +1,7 @@
 "use strict";
 
 const CocartlyReceiptPhotoOcr = (() => {
-    function japanese(image, signal, progress) {
+    function japanese(image, signal, progress, enhanced = false) {
         if (typeof createImageBitmap !== "function" || typeof Worker !== "function" || signal.aborted) {
             return Promise.resolve(null);
         }
@@ -22,7 +22,7 @@ const CocartlyReceiptPhotoOcr = (() => {
             createImageBitmap(image).then(bitmap => {
                 if (finished || signal.aborted) return bitmap.close();
                 try {
-                    worker = new Worker(new URL("./js/lib/receipt-ndl/worker.js", document.baseURI));
+                    worker = new Worker(new URL("./js/lib/receipt-ndl/worker.js?r01", document.baseURI));
                     worker.onmessage = ({data}) => {
                         if (data.type === "primary") {
                             primary = {lines:data.lines, alternatives:[]};
@@ -33,7 +33,7 @@ const CocartlyReceiptPhotoOcr = (() => {
                         } else if (data.type === "error") finish();
                     };
                     worker.onerror = () => finish();
-                    worker.postMessage(bitmap, [bitmap]);
+                    worker.postMessage(enhanced ? {bitmap, enhanced:true} : bitmap, [bitmap]);
                 } catch {
                     bitmap.close();
                     finish();
