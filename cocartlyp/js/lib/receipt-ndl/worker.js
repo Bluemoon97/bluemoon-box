@@ -96,7 +96,98 @@ async function loadModel(name, size) {
     return runtime.InferenceSession.create(weights, options);
 }
 
-async function read(bitmap) {
+// R01. Estimate the paper brightness locally and search for aligned text rows.
+function flattenPaper(source) {
+    const w=source.width,h=source.height;
+    if (Math.min(w,h)<240 || w*h>6800000) return source;
+    const canvas=new OffscreenCanvas(w,h), ctx=canvas.getContext("2d",{willReadFrequently:true});
+    ctx.fillStyle="white";
+    ctx.fillRect(0,0,w,h);
+    ctx.drawImage(source,0,0);
+    const pixels=ctx.getImageData(0,0,w,h), p=pixels.data;
+    const gray=new Uint8Array(w*h), integral=new Uint32Array((w+1)*(h+1));
+    const stride=w+1, radius=Math.max(9, Math.round(w*.021));
+    for(let y=0;y<h;y++){
+        let sum=0;
+        for(let x=0;x<w;x++){
+            const i=y*w+x,j=i*4,t=y*stride+x+1;
+            gray[i]=(77*p[j]+150*p[j+1]+29*p[j+2])>>8;
+            sum+=gray[i];
+            integral[t+stride]=integral[t]+sum;
+        }
+    }
+    const hist=new Uint32Array(256);
+    for(let y=0;y<h;y++){
+        const top=Math.max(0,y-radius)*stride,bottom=Math.min(h,y+radius+1)*stride;
+        for(let x=0;x<w;x++){
+            const a=Math.max(0,x-radius),b=Math.min(w,x+radius+1);
+            const bg=(integral[bottom+b]-integral[top+b]-integral[bottom+a]+integral[top+a])*stride/((b-a)*(bottom-top));
+            const i=y*w+x;
+            gray[i]=Math.max(0,Math.round(255*(1-gray[i]/Math.max(1,bg))));
+            hist[gray[i]]++;
+        }
+    }
+    let high=255,acc=0;
+    while(high>0 && (acc+=hist[high])<w*h*.004)high--;
+    if(high<15)return source;
+    const dots=[], step=Math.max(2,Math.ceil(w/400));
+    for(let i=0;i<gray.length;i++){
+        const v=255-Math.max(0,Math.min(255,Math.round((gray[i]/high-.14)*327)));
+        p[4*i]=p[4*i+1]=p[4*i+2]=v;
+        if(v<145 && i%w%step===0 && Math.floor(i/w)%step===0 && i%w>w*.04 && i%w<w*.96)
+            dots.push(i%w-w/2,Math.floor(i/w));
+    }
+    ctx.putImageData(pixels,0,0);
+    function score(deg){
+        const slope=Math.tan(deg*Math.PI/180),bins=new Uint32Array(Math.ceil((h+w)/step)+1);
+        for(let i=0;i<dots.length;i+=2)bins[Math.floor((dots[i+1]+w/2+slope*dots[i])/step)]++;
+        let energy=0;
+        for(const n of bins)energy+=n*n;
+        return energy;
+    }
+    const base=score(0);
+    let best=base,angle=0;
+    for(let q=-20;q<=20;q++){
+        const s=score(q/4);
+        if(s>best){best=s;angle=q/4;}
+    }
+    if(dots.length<600||best<base*1.08||!angle)return canvas;
+    const rad=angle*Math.PI/180;
+    const output=new OffscreenCanvas(Math.ceil(w*Math.cos(rad)+h*Math.abs(Math.sin(rad))),
+        Math.ceil(h*Math.cos(rad)+w*Math.abs(Math.sin(rad))));
+    const c=output.getContext("2d");
+    c.fillStyle="white";
+    c.fillRect(0,0,output.width,output.height);
+    c.translate(output.width/2,output.height/2);
+    c.rotate(rad);
+    c.drawImage(canvas,-w/2,-h/2);
+    canvas.width=1;
+    return output;
+}
+
+async function retryDiscountLine(model,bitmap,charset,lines){
+    let remaining=5;
+    for(const line of lines){
+        const norm=s=>s.normalize("NFKC").replace(/[¥￥\\\s,]/g,"").replace(/[−ー]/g,"-");
+        const first=norm(line.text).match(/^(半額)?値(?:引)?-?(\d{1,7})$/);
+        if(!first||remaining--<=0)continue;
+        const expected=(first[1]||"")+"値引-"+first[2];
+        const votes=[norm(line.text)];
+        for(const pad of [1,3,6]){
+            votes.push(norm(await readBox(model,bitmap,charset,line,pad)));
+            if(votes.filter(v=>v===expected).length>=2){
+                line.text=(first[1]||"")+"値引 -¥"+first[2];
+                break;
+            }
+        }
+    }
+}
+
+async function read(bitmap, enhanced) {
+    if(enhanced) {
+        try { bitmap=flattenPaper(bitmap); } catch { /* Original remains usable. */ }
+    }
+
     const size = 800;
     const mean = [.485, .456, .406], deviation = [.229, .224, .225];
     const input = new OffscreenCanvas(size, size);
@@ -132,6 +223,9 @@ async function read(bitmap) {
             const text = await readBox(model, bitmap, charset, box);
             if (text) lines.push({...box, text});
         }
+        if(enhanced) {
+            try { await retryDiscountLine(model,bitmap,charset,lines); } catch { /* Keep primary lines. */ }
+        }
         self.postMessage({type:"primary", lines});
         const seen = lines.filter(line => /(?:[¥￥\\*]\s*\d|\d\s*[個コ][x×])/i.test(line.text) &&
             /[ぁ-龯]/.test(line.text) &&
@@ -148,9 +242,10 @@ async function read(bitmap) {
     }
 }
 
-self.onmessage = async ({data:bitmap}) => {
+self.onmessage = async ({data}) => {
+    const bitmap=data.bitmap || data;
     try {
-        await read(bitmap);
+        await read(bitmap, data.enhanced === true);
     } catch (error) {
         self.postMessage({type:"error", message:String(error)});
     } finally {
