@@ -73,7 +73,17 @@ header b{color:#5448ad;letter-spacing:.07em}
 #free7 details{margin:10px 0}#free7 summary{padding:8px 0}
 #free7 .step7{color:#5c49a6;font-size:13px;font-weight:bold}
 #parts8{overflow-wrap:anywhere;scroll-margin-top:10px}#parts8 .s8 summary{overflow-wrap:anywhere;word-break:break-word}#parts8 .s8 button{background:#e4efff;color:#244985}#parts8>small{display:block;margin:8px}
-</style><main><header><button id="nav7" aria-controls="menu7" aria-label="メニュー" aria-expanded="false">☰</button><b>そらいろAI　試作 ⑧</b><small>端末内で分析</small></header>
+#speaker01{background:linear-gradient(125deg,#e5f6ff,#f0edff);border:1px solid #d0dcfa;padding:12px;border-radius:17px;margin:12px 0}
+#speaker01 select{width:100%;padding:9px 5px;font-size:16px;border-radius:10px;background:white;border:1px solid #c5cdea;color:#253958}
+#speaker01 small,.sample01 small{display:block;font-size:13px;line-height:1.55}
+#speaker01 label{display:flex;gap:8px;align-items:center;text-align:left;padding:5px 0;color:#334571;background:none;font-size:14px;margin:0}
+#speaker01 input{height:19px;width:19px;margin:0;accent-color:#5851ac}
+.speak01{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#free7 .speak01 button,#parts8 .speak01 button{background:#395ab3;color:white;padding:8px 2px;min-width:0;font-size:14px;margin:6px 0}
+#free7 .speak01 button:last-child{background:#6950ad}
+#free7 .speak01 .playing01{background:#9d3961}
+.sample01{margin:9px 0;padding:8px;border-radius:12px;background:#f2f4ff}
+</style><main><header><button id="nav7" aria-controls="menu7" aria-label="メニュー" aria-expanded="false">☰</button><b>そらいろAI　1/1 試作①</b><small>端末内で分析</small></header>
 <nav hidden id="menu7"><button id="preset7" aria-current="page">例文で練習　515文</button><button id="talk7">自由発話モード</button></nav>
 <div id="intro7"><div id="origin"></div><p class="privacy">①〜③は詳しい音の比較に対応。515文で発音カラーと、録音の音量・間を確認できます。録音は30秒以内です。</p></div><section>
 <div id="free7" hidden>
@@ -84,6 +94,9 @@ header b{color:#5448ad;letter-spacing:.07em}
 <b>練習したい英文</b>
 <textarea id="text7" aria-label="練習したい英文" lang="en" maxlength="480" rows="3" placeholder="録音するとここに英文が入ります。先に入力してもOKです。"></textarea>
 <small>聞き取りが違うときだけ書き直してください。英文を決めると、今の録音を部分ごとに確認できます。</small>
+<div id="speaker01"><b>お手本を聞く</b><div id="full01"></div>
+<label><input type="checkbox" id="auto01">英文の確認ボタンを押すと通常で再生</label>
+<details><summary>英語の声を選ぶ</summary><select id="voice01" aria-label="端末内の英語音声"></select><small id="hint01"></small></details></div>
 <button id="set7">この英文で部分ごとに確認</button>
 <div class="split7"><button id="save7">☆ 英文を保存</button><button id="reset7">新しい自由発話</button></div>
 <div id="info7" role="status"></div>
@@ -3129,8 +3142,76 @@ const lessons=[
  ['do today','<strong>do</strong> to<strong>day</strong>','強弱の切り替え','do の /u/ を言ったら、today の最初の to は軽く短く、day をはっきり言います。','to と day が同じ強さになっていないか聞いてみましょう。',refs[2][3][1].split('/').map(v=>'d u '+v)],
  ['全文','What‿did‿you <strong>do</strong> to<strong>day</strong>?','一文のリズム','What did you をひとまとまりにして do へ。最後の day まで息をつなぎます。','did you のつながりと、today の後半の強さを別々に聞いてみましょう。']
 ]];
+let reading01=null
+const engine01=(()=>{try{return window.speechSynthesis}catch{return null}})()
+function stop01(){
+ const old=reading01
+ if(!old)return
+ reading01=null;clearTimeout(old.timer)
+ old.btn.textContent=old.label;old.btn.classList.remove('playing01')
+ old.msg.textContent=''
+ old.utter.onend=old.utter.onerror=null
+ try{engine01.cancel()}catch{}
+}
+function voices01(){
+ try{return engine01.getVoices().filter(v=>v.localService===true&&/^en([-_]|$)/i.test(v.lang)).sort((a,b)=>Number(/^en[-_]US/i.test(b.lang))-Number(/^en[-_]US/i.test(a.lang)))}catch{return []}
+}
+function refresh01(){
+ const sel=$('voice01'),before=sel.value,voices=voices01()
+ sel.replaceChildren()
+ for(const v of voices)sel.add(new Option(v.name+' · '+v.lang,v.voiceURI||v.name))
+ if(voices.some(v=>(v.voiceURI||v.name)===before))sel.value=before
+ sel.hidden=!voices.length
+ $('hint01').textContent=voices.length?'端末の合成音声です。語句だけの読み方は文中と変わることがあります。':'端末内の英語音声が見つかりません。英語の読み上げ音声を端末に追加し、もう一度お試しください。録音と分析は使えます。'
+}
+function speak01(text,rate,btn,msg){
+ if(loading||!talking7||recorder?.state==='recording')return
+ const same=reading01?.btn===btn
+ stopRef();if(same)return
+ msg.textContent=''
+ if(!text){msg.textContent='先に録音するか、英文を入力してください。';return}
+ if(!valid7(text))return
+ const voices=voices01(),voice=voices.find(v=>(v.voiceURI||v.name)===$('voice01').value)||voices[0]
+ if(!voice||!window.SpeechSynthesisUtterance){refresh01();msg.textContent='この環境では端末内の英語音声を利用できません。';return}
+ $('play').pause()
+ const failure=()=>{if(reading01?.btn===btn){stop01();msg.textContent='再生できませんでした。別の英語音声を選ぶか、もう一度お試しください。'}}
+ try{
+ const utter=new SpeechSynthesisUtterance(text)
+ utter.voice=voice;utter.lang=voice.lang;utter.rate=rate
+ const item=reading01={btn,msg,utter,label:btn.textContent}
+ btn.textContent='■ 停止';btn.classList.add('playing01')
+ utter.onend=()=>{if(reading01===item)stop01()}
+ utter.onerror=()=>{if(reading01===item)failure()}
+ item.timer=setTimeout(failure,10000)
+ utter.onstart=()=>{if(reading01===item){clearTimeout(item.timer);item.timer=setTimeout(failure,150000)}}
+ engine01.speak(utter)
+ }catch{stop01();msg.textContent='音声を再生できませんでした。'}
+}
+function buttons01(host,read,label){
+ const wrap=document.createElement('div');wrap.className='speak01'
+ const msg=document.createElement('small');msg.setAttribute('role','status')
+ for(const [speed,title] of [[1,'▶ 通常'],[.75,'▶ ゆっくり']]){
+  const btn=document.createElement('button')
+  btn.type='button';btn.textContent=title;btn.title=label+'のお手本'
+  btn.onclick=()=>speak01(read(),speed,btn,msg);wrap.append(btn)
+ }
+ host.append(wrap,msg)
+ return wrap.firstChild
+}
+function sample01(row,name){
+ const host=document.createElement('div');host.className='sample01'
+ const title=document.createElement('small');title.textContent='お手本　'+name
+ host.append(title);buttons01(host,()=>name,name);row.append(host)
+ row.addEventListener('toggle',()=>{if(!row.open&&row.contains(reading01?.btn||null))stop01()})
+}
+const full01=buttons01($('full01'),()=>clean7(field7.value),'全文')
+$('voice01').onchange=stop01
+engine01?.addEventListener?.('voiceschanged',refresh01)
+refresh01()
+window.addEventListener('pagehide',stop01)
+
 let step=3,refAudio=null,stopTimer,refUrl,loading=false;
-function stopRef(){endClip();clearInterval(stopTimer);if(refAudio){refAudio.pause();$('normal').textContent='▶ 選択範囲';$('slow').textContent='▶ 0.75倍'}}
+function stopRef(){stop01();endClip();clearInterval(stopTimer);if(refAudio){refAudio.pause();$('normal').textContent='▶ 選択範囲';$('slow').textContent='▶ 0.75倍'}}
 function forgetRef(){resetTiming();stopRef();refAudio=null;if(refUrl)URL.revokeObjectURL(refUrl);refUrl=null;$('rangeBox').hidden=true;$('loaded').textContent='';$('modelBox').open=false}
 function rangeUpdate(){stopRef();$('from').textContent=(+$('start').value).toFixed(2)+'秒';$('to').textContent=(+$('end').value).toFixed(2)+'秒'}
 function resetRange(){pickRange=null;$('tune').hidden=true;for(const b of $('timed').children)b.setAttribute('aria-pressed','false');if(!refAudio)return;for(const id of ['start','end'])$(id).max=refAudio.duration; $('start').value=0;$('end').value=refAudio.duration;rangeUpdate()}
@@ -3491,7 +3572,7 @@ function segmentList(box,i,parts,d,demoPrev=null){
     update();bar.oninput=()=>{stopRef();range[k]=k?Math.min(mine.duration,Math.max(+bar.value,range[0]+.08)):Math.max(0,Math.min(+bar.value,range[1]-.08));bar.value=range[k];update()}
    }
   }
-  if(d.free8)continue
+  if(d.free8){sample01(row,name);continue}
   if(!timing)el(row,'small','お手本の部分再生には、音声ファイルの選択と位置の推定が必要です。')
   play('▶ お手本の '+name,()=>timing?.[last]&&decodedRef?[...(adjusted.get(first+'-'+last)||[timing[first][0],timing[last][1]]),decodedRef]:null,'alt')
   if(Number.isInteger(k))el(row,'button','「'+lessons[i][k][0]+'」を練習する','retry9').onclick=()=>movePractice(i,k)
@@ -3693,7 +3774,15 @@ function accept7(t){
  if(!valid7(t))return
  goalSet7(t);if(latest8&&mine){freeSegments8(latest8,t);tell7('この文で再録音できます。');$('parts8').scrollIntoView({block:'start'});return}tell7('練習文を設定しました。下の録音ボタンで話してください。')
 }
-$('set7').onclick=()=>accept7(clean7(field7.value))
+$('set7').onclick=()=>{
+ const t=clean7(field7.value)
+ if(!valid7(t))return
+ stopRef();accept7(t)
+ if($('auto01').checked){
+ const btn=$('parts8').querySelector('.top01 button')||full01
+ btn.click()
+ }
+}
 function stored7(){
  const a=JSON.parse(localStorage.getItem(key7)||'[]')
  if(!Array.isArray(a)||a.some(x=>typeof x!=='string'))throw Error()
@@ -3815,9 +3904,12 @@ function freeSegments8(d,t){
    }
    const range=times&&[times[k][0],times[k+len-1][1]]
    if(mine)freePlay8(row,shown,range,el)
+   sample01(row,shown)
    k+=len
   }
  }
+ const top=el(box,'div','','sample01 top01')
+ el(top,'small','全文のお手本　'+t);buttons01(top,()=>t,'全文');box.prepend(top)
  el(box,'small','比較した英文　'+t)
 }
 
@@ -3849,7 +3941,7 @@ function finish7(d){
  else if(candidates.length&&(d.trials||[]).length>1&&d.trials.every(r=>norm(r.text)===norm(text)))line('small','同じ録音を再分析しても、同じ英文が出ました。')
  if(!goal&&text){
   if(text.length<=480)field7.value=text
-  line('p','言いたかった英文と合っていますか？ 下の欄で必要なところだけ直し、もう一度録音してください。')
+  line('p','下の欄で英文を確認して、お手本を聞いてみましょう。')
   rec.textContent='●　この英文をもう一度録音'
  }else if(goal&&text){
   const a=words7(goal),b=words7(text),edits=align({target:a.join(' '),seen:b.join(' ')}).filter(([x,y])=>x!==y)
