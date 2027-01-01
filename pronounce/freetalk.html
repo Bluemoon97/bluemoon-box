@@ -83,7 +83,8 @@ header b{color:#5448ad;letter-spacing:.07em}
 #free7 .speak01 button:last-child{background:#6950ad}
 #free7 .speak01 .playing01{background:#9d3961}
 .sample01{margin:9px 0;padding:8px;border-radius:12px;background:#f2f4ff}
-</style><main><header><button id="nav7" aria-controls="menu7" aria-label="メニュー" aria-expanded="false">☰</button><b>そらいろAI　1/1 試作①</b><small>端末内で分析</small></header>
+.speak01+small{overflow-wrap:anywhere}#speaker01 #slow02{width:100%;height:32px;margin:0;accent-color:#6650ab}#amount02{font-weight:bold;color:#473782}#speaker01 label{min-height:36px}#speaker01 input[type=checkbox]{flex-shrink:0}
+</style><main><header><button id="nav7" aria-controls="menu7" aria-label="メニュー" aria-expanded="false">☰</button><b>そらいろAI　1/1 音声版</b><small>端末内で分析</small></header>
 <nav hidden id="menu7"><button id="preset7" aria-current="page">例文で練習　515文</button><button id="talk7">自由発話モード</button></nav>
 <div id="intro7"><div id="origin"></div><p class="privacy">①〜③は詳しい音の比較に対応。515文で発音カラーと、録音の音量・間を確認できます。録音は30秒以内です。</p></div><section>
 <div id="free7" hidden>
@@ -95,8 +96,12 @@ header b{color:#5448ad;letter-spacing:.07em}
 <textarea id="text7" aria-label="練習したい英文" lang="en" maxlength="480" rows="3" placeholder="録音するとここに英文が入ります。先に入力してもOKです。"></textarea>
 <small>聞き取りが違うときだけ書き直してください。英文を決めると、今の録音を部分ごとに確認できます。</small>
 <div id="speaker01"><b>お手本を聞く</b><div id="full01"></div>
+<label for="slow02">ゆっくりの速度設定　<output id="amount02">0.55</output></label>
+<input type="range" id="slow02" min="0.35" max="0.9" step="0.05" value="0.55">
+<label><input type="checkbox" id="pause02">ゆっくり再生で語句の間をあける</label>
+<small>速さが変わらないときはチェックしてください。単語だけの再生には間が入りません。</small>
 <label><input type="checkbox" id="auto01">英文の確認ボタンを押すと通常で再生</label>
-<details><summary>英語の声を選ぶ</summary><select id="voice01" aria-label="端末内の英語音声"></select><small id="hint01"></small></details></div>
+<details><summary>英語の声を選ぶ・試聴</summary><label><input type="checkbox" id="all02">特殊な声の候補も表示</label><select id="voice01" aria-label="端末内の英語音声"></select><button type="button" id="try02">▶ 同じ例文で試聴</button><small id="sampleMsg02" role="status"></small><small id="hint01"></small></details></div>
 <button id="set7">この英文で部分ごとに確認</button>
 <div class="split7"><button id="save7">☆ 英文を保存</button><button id="reset7">新しい自由発話</button></div>
 <div id="info7" role="status"></div>
@@ -3150,19 +3155,35 @@ function stop01(){
  reading01=null;clearTimeout(old.timer)
  old.btn.textContent=old.label;old.btn.classList.remove('playing01')
  old.msg.textContent=''
- old.utter.onend=old.utter.onerror=null
+ if(old.utter)old.utter.onstart=old.utter.onend=old.utter.onerror=null
  try{engine01.cancel()}catch{}
 }
+
+function get02(k){try{return localStorage.getItem('sora.voice2.'+k)}catch{return null}}
+function keep02(k,v){try{localStorage.setItem('sora.voice2.'+k,v)}catch{}}
+let preferred02=get02('voice')||''
+const special02=v=>/\b(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|ralph|trinoids|whisper|wobble|zarvox|superstar|rocko|eddy|flo|grandma|grandpa|reed|sandy|shelley|novelty|robot|junior|kathy|princess)\b/i.test(v.name)
 function voices01(){
- try{return engine01.getVoices().filter(v=>v.localService===true&&/^en([-_]|$)/i.test(v.lang)).sort((a,b)=>Number(/^en[-_]US/i.test(b.lang))-Number(/^en[-_]US/i.test(a.lang)))}catch{return []}
+ const weight=v=>(special02(v)?-100:0)+(/^en[-_]US/i.test(v.lang)?10:0)+(/premium|enhanced|natural|高品質|拡張|プレミアム/i.test(v.name)?6:0)+(/samantha|ava|allison|tom|evan|zoe/i.test(v.name)?2:0)+(v.default?1:0)
+ try{return engine01.getVoices().filter(v=>v.localService===true&&/^en([-_]|$)/i.test(v.lang)&&($('all02').checked||!special02(v))).sort((a,b)=>weight(b)-weight(a))}catch{return []}
 }
 function refresh01(){
- const sel=$('voice01'),before=sel.value,voices=voices01()
+ const sel=$('voice01'),voices=voices01()
  sel.replaceChildren()
  for(const v of voices)sel.add(new Option(v.name+' · '+v.lang,v.voiceURI||v.name))
- if(voices.some(v=>(v.voiceURI||v.name)===before))sel.value=before
+ if(voices.some(v=>(v.voiceURI||v.name)===preferred02))sel.value=preferred02
  sel.hidden=!voices.length
- $('hint01').textContent=voices.length?'端末の合成音声です。語句だけの読み方は文中と変わることがあります。':'端末内の英語音声が見つかりません。英語の読み上げ音声を端末に追加し、もう一度お試しください。録音と分析は使えます。'
+ $('hint01').textContent=voices.length?'同じ例文で聞き比べてください。選んだ声と速度は、このブラウザに保存します。':'利用できる英語音声がありません。「特殊な声の候補も表示」を試すか、端末に英語音声を追加してください。録音と分析は使えます。'
+}
+function groups02(text){
+ const ws=text.split(/\s+/),out=[]
+ const pairs=new Set(['want to','take a','did you','some water','going to','need to','have to','pick up','a nap','do today','for lunch'])
+ for(let i=0;i<ws.length;){
+  const at=j=>ws.slice(j,j+2).join(' ').toLowerCase().replace(/[.?!,]+$/,'')
+  const n=at(i)==='take a'&&/^nap\b/i.test(ws[i+2]||'')?3:pairs.has(at(i))?2:pairs.has(at(i+1))||ws.length===2||/[.!?,]$/.test(ws[i])?1:2
+  out.push(ws.slice(i,i+n).join(' '));i+=n
+ }
+ return out
 }
 function speak01(text,rate,btn,msg){
  if(loading||!talking7||recorder?.state==='recording')return
@@ -3174,18 +3195,24 @@ function speak01(text,rate,btn,msg){
  const voices=voices01(),voice=voices.find(v=>(v.voiceURI||v.name)===$('voice01').value)||voices[0]
  if(!voice||!window.SpeechSynthesisUtterance){refresh01();msg.textContent='この環境では端末内の英語音声を利用できません。';return}
  $('play').pause()
- const failure=()=>{if(reading01?.btn===btn){stop01();msg.textContent='再生できませんでした。別の英語音声を選ぶか、もう一度お試しください。'}}
- try{
- const utter=new SpeechSynthesisUtterance(text)
- utter.voice=voice;utter.lang=voice.lang;utter.rate=rate
- const item=reading01={btn,msg,utter,label:btn.textContent}
+ const slow=rate!==1,queue=slow&&$('pause02').checked?groups02(text):[text]
+ const item=reading01={btn,msg,label:btn.textContent}
  btn.textContent='■ 停止';btn.classList.add('playing01')
- utter.onend=()=>{if(reading01===item)stop01()}
- utter.onerror=()=>{if(reading01===item)failure()}
+ function failure(){if(reading01!==item)return;stop01();msg.textContent='再生できませんでした。別の英語音声を選んでください。'}
+ function next(){
+ if(reading01!==item)return
+ try{
+ const u=item.utter=new SpeechSynthesisUtterance(queue.shift())
+ u.voice=voice;u.lang=voice.lang;u.rate=slow?Number($('slow02').value):1
+ msg.textContent=u.text
+ u.onend=()=>{if(reading01!==item||item.utter!==u)return;clearTimeout(item.timer);u.onend=u.onerror=u.onstart=null;if(queue.length)item.timer=setTimeout(next,550);else stop01()}
+ u.onerror=failure
  item.timer=setTimeout(failure,10000)
- utter.onstart=()=>{if(reading01===item){clearTimeout(item.timer);item.timer=setTimeout(failure,150000)}}
- engine01.speak(utter)
- }catch{stop01();msg.textContent='音声を再生できませんでした。'}
+ u.onstart=()=>{if(reading01===item&&item.utter===u){clearTimeout(item.timer);item.timer=setTimeout(failure,180000)}}
+ engine01.speak(u)
+ }catch{failure()}
+ }
+ next()
 }
 function buttons01(host,read,label){
  const wrap=document.createElement('div');wrap.className='speak01'
@@ -3205,7 +3232,14 @@ function sample01(row,name){
  row.addEventListener('toggle',()=>{if(!row.open&&row.contains(reading01?.btn||null))stop01()})
 }
 const full01=buttons01($('full01'),()=>clean7(field7.value),'全文')
-$('voice01').onchange=stop01
+$('voice01').onchange=()=>{stop01();preferred02=$('voice01').value;keep02('voice',preferred02)}
+$('all02').onchange=()=>{stop01();refresh01()}
+$('slow02').value=get02('rate')||'0.55'
+$('amount02').textContent=Number($('slow02').value).toFixed(2)
+$('slow02').oninput=()=>{stop01();$('amount02').textContent=Number($('slow02').value).toFixed(2);keep02('rate',$('slow02').value)}
+$('pause02').checked=get02('pause')==='1'
+$('pause02').onchange=()=>{stop01();keep02('pause',$('pause02').checked?'1':'0')}
+$('try02').onclick=()=>speak01('I want to take a nap.',1,$('try02'),$('sampleMsg02'))
 engine01?.addEventListener?.('voiceschanged',refresh01)
 refresh01()
 window.addEventListener('pagehide',stop01)
@@ -3966,7 +4000,7 @@ function finish7(d){
  state('分析が終わりました');(goal?$('parts8'):panel).scrollIntoView({block:'start'})
 }
 
-function state(msg,busy=false){loading=busy;document.querySelectorAll('#free7 button,#menu7 button,#free7 textarea,#nav7').forEach(e=>e.disabled=busy);$('again').disabled=busy;$('example').disabled=busy||!referenceFile;document.querySelectorAll('#coach input,#coach button,#common input,#common button').forEach(b=>b.disabled=busy);quickButtons.forEach(b=>b.disabled=busy);statusEl.textContent=msg;file.disabled=rec.disabled=busy;$('picker').hidden=busy;if(busy)$('picker').open=false}
+function state(msg,busy=false){loading=busy;document.querySelectorAll('#free7 button,#free7 input,#free7 select,#menu7 button,#free7 textarea,#nav7').forEach(e=>e.disabled=busy);$('again').disabled=busy;$('example').disabled=busy||!referenceFile;document.querySelectorAll('#coach input,#coach button,#common input,#common button').forEach(b=>b.disabled=busy);quickButtons.forEach(b=>b.disabled=busy);statusEl.textContent=msg;file.disabled=rec.disabled=busy;$('picker').hidden=busy;if(busy)$('picker').open=false}
 function fail(e){state('分析できませんでした。'+e)}
 function bytes(s){const raw=atob(s),a=new Uint8Array(raw.length);for(let i=0;i<a.length;i++)a[i]=raw.charCodeAt(i);return a}
 try{
